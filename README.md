@@ -1,6 +1,6 @@
 # Pharaday
 
-**Get paid in digital dollars and use them without ever buying gas.**
+**Get paid in digital dollars and use them without ever buying gas.** · **Try it: https://pharaday.vercel.app**
 
 People paid in stablecoins (gig work, clients, bounties, prizes) often get stuck: "I have $50 but I
 can't send it, I need gas first." In Pharaday, the payer funds one gas pool. A recipient opens an
@@ -19,7 +19,8 @@ The money is **tUSD, a test dollar with no value** (testnet only).
 | `@pharaday/sdk` | ✅ in repo, tests green · not on npm yet |
 | Contract tests | ✅ 32 pass (incl. fuzz, 512 runs each, and a local 500-bot storm) |
 | Sponsorship of our app on-chain | ⏳ allowlist (TargetedSponsor) and Track 1 funding (our own vault) requested, not granted yet |
-| Hosted web app, real users | ⏳ building |
+| Hosted web app | ✅ **https://pharaday.vercel.app**: open a space, invite links, PIN wallet, gasless join / payday / send (tested end to end on Atlantic) |
+| Real outside users | ⏳ inviting now (counted publicly, team excluded) |
 | A/B/C boundaries vs ChallengeSponsor, B control tx | ⏳ waiting for our account pack |
 
 ## How it works
