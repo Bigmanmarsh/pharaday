@@ -1,0 +1,209 @@
+{
+  "source": "official starter kit v0.20.0 lib/sponsored_tx.js signSponsoredTransaction",
+  "vectors": [
+    {
+      "seed": "pharaday test vector 0",
+      "tx": {
+        "chainId": "688689",
+        "nonce": "0",
+        "maxPriorityFeePerGas": "0",
+        "maxFeePerGas": "1000000000",
+        "gasLimit": "50000",
+        "to": "0x8C8bd92385A2945b1C9Dc3e6E33b4b24E09c0983",
+        "value": "0",
+        "data": "0xa444f5e90000000000000000000000000000000000000000000000000000000000000000",
+        "accessList": [],
+        "payer": "0xfa219F1493D5ee63cEbC266327E40F0A299D431B",
+        "payerData": "0xdeadbeef"
+      },
+      "raw": "0x53f8a7830a82318080843b9aca0082c350948c8bd92385a2945b1c9dc3e6e33b4b24e09c098380a4a444f5e90000000000000000000000000000000000000000000000000000000000000000c094fa219f1493d5ee63cebc266327e40f0a299d431b84deadbeef01a02ccb674260822ae14ee702694773f97aaf820e53c7cadaabc586c9e0d7bd0b93a03572b93379feb907132df7c011a8f28c18da0a3a8dd33d86e151c197305ffc4d"
+    },
+    {
+      "seed": "pharaday test vector 1",
+      "tx": {
+        "chainId": "688689",
+        "nonce": "7",
+        "maxPriorityFeePerGas": "0",
+        "maxFeePerGas": "2000000000",
+        "gasLimit": "51111",
+        "to": "0x8C8bd92385A2945b1C9Dc3e6E33b4b24E09c0983",
+        "value": "0",
+        "data": "0xa444f5e90000000000000000000000000000000000000000000000000000000000000001",
+        "accessList": [],
+        "payer": "0xfa219F1493D5ee63cEbC266327E40F0A299D431B",
+        "payerData": "0x"
+      },
+      "raw": "0x53f8a3830a82310780847735940082c7a7948c8bd92385a2945b1c9dc3e6e33b4b24e09c098380a4a444f5e90000000000000000000000000000000000000000000000000000000000000001c094fa219f1493d5ee63cebc266327e40f0a299d431b8001a03b849158fac03aff0c66238df6235631312b8fb069d6f776d07d5076f3f29345a031f1b214a6b24ed43e12741b10e5ab8b352b35602f01a65044c0068e5d011e33"
+    },
+    {
+      "seed": "pharaday test vector 2",
+      "tx": {
+        "chainId": "688689",
+        "nonce": "14",
+        "maxPriorityFeePerGas": "0",
+        "maxFeePerGas": "3000000000",
+        "gasLimit": "52222",
+        "to": "0x8C8bd92385A2945b1C9Dc3e6E33b4b24E09c0983",
+        "value": "0",
+        "data": "0xa444f5e90000000000000000000000000000000000000000000000000000000000000002",
+        "accessList": [],
+        "payer": "0xfa219F1493D5ee63cEbC266327E40F0A299D431B",
+        "payerData": "0x"
+      },
+      "raw": "0x53f8a3830a82310e8084b2d05e0082cbfe948c8bd92385a2945b1c9dc3e6e33b4b24e09c098380a4a444f5e90000000000000000000000000000000000000000000000000000000000000002c094fa219f1493d5ee63cebc266327e40f0a299d431b8080a025895aeb6b824f403a0f4f666783d766e4b62270c140a6023d4db29cadcf2a69a01eada9724b7cb57e1a5dfd0d7edbdd0958e4bc4e7798d905492b86349ba19b9c"
+    },
+    {
+      "seed": "pharaday test vector 3",
+      "tx": {
+        "chainId": "688689",
+        "nonce": "21",
+        "maxPriorityFeePerGas": "0",
+        "maxFeePerGas": "4000000000",
+        "gasLimit": "53333",
+        "to": "0x8C8bd92385A2945b1C9Dc3e6E33b4b24E09c0983",
+        "value": "0",
+        "data": "0xa444f5e90000000000000000000000000000000000000000000000000000000000000003",
+        "accessList": [],
+        "payer": "0xfa219F1493D5ee63cEbC266327E40F0A299D431B",
+        "payerData": "0xdeadbeef"
+      },
+      "raw": "0x53f8a6830a8231158084ee6b280082d055948c8bd92385a2945b1c9dc3e6e33b4b24e09c098380a4a444f5e90000000000000000000000000000000000000000000000000000000000000003c094fa219f1493d5ee63cebc266327e40f0a299d431b84deadbeef809fb858c243f131b07053c760bfda50146fba1c4e92ca1efc8ae505f3af82ae54a06e55e20dbbf8b91799c5a56d8636fc538e68404a95e611fd301bc15ad7a86f9c"
+    },
+    {
+      "seed": "pharaday test vector 4",
+      "tx": {
+        "chainId": "688689",
+        "nonce": "28",
+        "maxPriorityFeePerGas": "0",
+        "maxFeePerGas": "5000000000",
+        "gasLimit": "54444",
+        "to": "0x8C8bd92385A2945b1C9Dc3e6E33b4b24E09c0983",
+        "value": "0",
+        "data": "0xa444f5e90000000000000000000000000000000000000000000000000000000000000004",
+        "accessList": [],
+        "payer": "0xfa219F1493D5ee63cEbC266327E40F0A299D431B",
+        "payerData": "0x"
+      },
+      "raw": "0x53f8a4830a82311c8085012a05f20082d4ac948c8bd92385a2945b1c9dc3e6e33b4b24e09c098380a4a444f5e90000000000000000000000000000000000000000000000000000000000000004c094fa219f1493d5ee63cebc266327e40f0a299d431b8001a0aa5bdc9def0c5279ec504446ebd4929a0254263e8cc32c2b48f803810b878981a00f4b8dde78a0f3ebb3e3c7c5105e099a63f50cf35db8d0275fe8ab505912e17a"
+    },
+    {
+      "seed": "pharaday test vector 5",
+      "tx": {
+        "chainId": "688689",
+        "nonce": "35",
+        "maxPriorityFeePerGas": "0",
+        "maxFeePerGas": "6000000000",
+        "gasLimit": "55555",
+        "to": "0x8C8bd92385A2945b1C9Dc3e6E33b4b24E09c0983",
+        "value": "0",
+        "data": "0xa444f5e90000000000000000000000000000000000000000000000000000000000000005",
+        "accessList": [],
+        "payer": "0xfa219F1493D5ee63cEbC266327E40F0A299D431B",
+        "payerData": "0x"
+      },
+      "raw": "0x53f8a4830a82312380850165a0bc0082d903948c8bd92385a2945b1c9dc3e6e33b4b24e09c098380a4a444f5e90000000000000000000000000000000000000000000000000000000000000005c094fa219f1493d5ee63cebc266327e40f0a299d431b8080a0841a26b8be39218b2f0d887104072f8b8b08b9c63ba16f8c9187d0f1e35a669ea01b0f6ff04e33f4c218ff764accbceba193c59581c7dd9e760fa18da397ec1f50"
+    },
+    {
+      "seed": "pharaday test vector 6",
+      "tx": {
+        "chainId": "688689",
+        "nonce": "42",
+        "maxPriorityFeePerGas": "0",
+        "maxFeePerGas": "7000000000",
+        "gasLimit": "56666",
+        "to": "0x8C8bd92385A2945b1C9Dc3e6E33b4b24E09c0983",
+        "value": "0",
+        "data": "0xa444f5e90000000000000000000000000000000000000000000000000000000000000006",
+        "accessList": [],
+        "payer": "0xfa219F1493D5ee63cEbC266327E40F0A299D431B",
+        "payerData": "0xdeadbeef"
+      },
+      "raw": "0x53f8a8830a82312a808501a13b860082dd5a948c8bd92385a2945b1c9dc3e6e33b4b24e09c098380a4a444f5e90000000000000000000000000000000000000000000000000000000000000006c094fa219f1493d5ee63cebc266327e40f0a299d431b84deadbeef80a06fd03846482a377a3f97e7803464cc5c6844840a60d786fcf83b139c51d664bba0340214a5d2272bb41ef1fa15691b582d4e05109cf2c69063419a21fd8328b74e"
+    },
+    {
+      "seed": "pharaday test vector 7",
+      "tx": {
+        "chainId": "688689",
+        "nonce": "49",
+        "maxPriorityFeePerGas": "0",
+        "maxFeePerGas": "8000000000",
+        "gasLimit": "57777",
+        "to": "0x8C8bd92385A2945b1C9Dc3e6E33b4b24E09c0983",
+        "value": "0",
+        "data": "0xa444f5e90000000000000000000000000000000000000000000000000000000000000007",
+        "accessList": [],
+        "payer": "0xfa219F1493D5ee63cEbC266327E40F0A299D431B",
+        "payerData": "0x"
+      },
+      "raw": "0x53f8a4830a823131808501dcd6500082e1b1948c8bd92385a2945b1c9dc3e6e33b4b24e09c098380a4a444f5e90000000000000000000000000000000000000000000000000000000000000007c094fa219f1493d5ee63cebc266327e40f0a299d431b8001a03dc405efbf0434836d37bd84bd581809dad07fe2d28db13ca9161a4e3584dacaa06333955e87e975c4872873b4c821f060076b23ba9533e647c192aeca07bd4493"
+    },
+    {
+      "seed": "pharaday test vector 8",
+      "tx": {
+        "chainId": "688689",
+        "nonce": "56",
+        "maxPriorityFeePerGas": "0",
+        "maxFeePerGas": "9000000000",
+        "gasLimit": "58888",
+        "to": "0x8C8bd92385A2945b1C9Dc3e6E33b4b24E09c0983",
+        "value": "0",
+        "data": "0xa444f5e90000000000000000000000000000000000000000000000000000000000000008",
+        "accessList": [],
+        "payer": "0xfa219F1493D5ee63cEbC266327E40F0A299D431B",
+        "payerData": "0x"
+      },
+      "raw": "0x53f8a4830a82313880850218711a0082e608948c8bd92385a2945b1c9dc3e6e33b4b24e09c098380a4a444f5e90000000000000000000000000000000000000000000000000000000000000008c094fa219f1493d5ee63cebc266327e40f0a299d431b8080a06d616cb9e9096cbc73f977b2c5fbbf97ab75f454ee8b8c735065ec3f0fcb3a85a009a9d02e101bffa6b7f2df097d2ebe85be2a318cae817aed4938ad785be2ee4d"
+    },
+    {
+      "seed": "pharaday test vector 9",
+      "tx": {
+        "chainId": "688689",
+        "nonce": "63",
+        "maxPriorityFeePerGas": "0",
+        "maxFeePerGas": "10000000000",
+        "gasLimit": "59999",
+        "to": "0x8C8bd92385A2945b1C9Dc3e6E33b4b24E09c0983",
+        "value": "0",
+        "data": "0xa444f5e90000000000000000000000000000000000000000000000000000000000000009",
+        "accessList": [],
+        "payer": "0xfa219F1493D5ee63cEbC266327E40F0A299D431B",
+        "payerData": "0xdeadbeef"
+      },
+      "raw": "0x53f8a8830a82313f808502540be40082ea5f948c8bd92385a2945b1c9dc3e6e33b4b24e09c098380a4a444f5e90000000000000000000000000000000000000000000000000000000000000009c094fa219f1493d5ee63cebc266327e40f0a299d431b84deadbeef01a02c1e2dac4cf8fb50f3dc1c63a055ca521e6a177a9c8bb3f53265290ed3ce891ea05588307366ed8b1ae1b1e9f75f3228b3385ed32c62e47d9f4cca82ab6cdc5808"
+    },
+    {
+      "seed": "pharaday test vector 10",
+      "tx": {
+        "chainId": "688689",
+        "nonce": "70",
+        "maxPriorityFeePerGas": "0",
+        "maxFeePerGas": "11000000000",
+        "gasLimit": "61110",
+        "to": "0x8C8bd92385A2945b1C9Dc3e6E33b4b24E09c0983",
+        "value": "0",
+        "data": "0xa444f5e9000000000000000000000000000000000000000000000000000000000000000a",
+        "accessList": [],
+        "payer": "0xfa219F1493D5ee63cEbC266327E40F0A299D431B",
+        "payerData": "0x"
+      },
+      "raw": "0x53f8a4830a8231468085028fa6ae0082eeb6948c8bd92385a2945b1c9dc3e6e33b4b24e09c098380a4a444f5e9000000000000000000000000000000000000000000000000000000000000000ac094fa219f1493d5ee63cebc266327e40f0a299d431b8080a06d91549bb443d3cbe90073f3b71f49d1677cb0acecc97d9cf57a1862c451988ca0108fc7e12e10e0080a3c4ecbddc334e8aa6e6cd6684308512321b9c71498b039"
+    },
+    {
+      "seed": "pharaday test vector 11",
+      "tx": {
+        "chainId": "688689",
+        "nonce": "77",
+        "maxPriorityFeePerGas": "0",
+        "maxFeePerGas": "12000000000",
+        "gasLimit": "62221",
+        "to": "0x8C8bd92385A2945b1C9Dc3e6E33b4b24E09c0983",
+        "value": "0",
+        "data": "0xa444f5e9000000000000000000000000000000000000000000000000000000000000000b",
+        "accessList": [],
+        "payer": "0xfa219F1493D5ee63cEbC266327E40F0A299D431B",
+        "payerData": "0x"
+      },
+      "raw": "0x53f8a4830a82314d808502cb41780082f30d948c8bd92385a2945b1c9dc3e6e33b4b24e09c098380a4a444f5e9000000000000000000000000000000000000000000000000000000000000000bc094fa219f1493d5ee63cebc266327e40f0a299d431b8001a095ddd232a44bdf2b3e1769a328e604b7a663c9cc9e8bae059b604729fe24b7c7a019890fcb74c953e21d721236daa25650f9321c52682f43722cc759af4a442b1c"
+    }
+  ]
+}

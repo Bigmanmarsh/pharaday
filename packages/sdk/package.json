@@ -1,0 +1,13 @@
+{
+  "name": "@pharaday/sdk",
+  "version": "0.1.0",
+  "description": "Pharos 0x53 sponsored transactions in the browser or Node: sign, preview willPay, estimate with payer, check activation, and tell who paid.",
+  "type": "module",
+  "main": "src/index.js",
+  "exports": { ".": "./src/index.js" },
+  "files": ["src", "README.md"],
+  "license": "MIT",
+  "peerDependencies": { "ethers": "^6.13.0" },
+  "scripts": { "test": "node --test test/*.test.js" },
+  "keywords": ["pharos", "0x53", "sponsored-transaction", "gasless", "willPay"]
+}

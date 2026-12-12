@@ -1,0 +1,22 @@
+{
+  "name": "pharaday",
+  "private": true,
+  "type": "module",
+  "workspaces": [
+    "packages/*",
+    "apps/*"
+  ],
+  "engines": {
+    "node": ">=18.18.0"
+  },
+  "devDependencies": {
+    "ethers": "^6.17.0"
+  },
+  "scripts": {
+    "test": "npm test -w @pharaday/sdk && cd contracts && forge test",
+    "test:sdk": "npm test -w @pharaday/sdk",
+    "test:contracts": "cd contracts && forge test",
+    "secret-scan": "node scripts/secret-scan.mjs",
+    "gate0": "node scripts/gate0.mjs"
+  }
+}

@@ -1,0 +1,188 @@
+{
+  "gate": 0,
+  "network": "Pharos Atlantic 688689",
+  "steps": [
+    {
+      "label": "status",
+      "at": "2026-12-12T09:08:20.733Z",
+      "block": "34481946",
+      "deployer": {
+        "address": "0x902424f108755054eCD263AD8A28D4d88685f8bE",
+        "balance": "0",
+        "nonce": "0",
+        "exists": false,
+        "activated": false
+      },
+      "browser": {
+        "address": "0x99c0168B4962A9e31c1d1173742580036da55552",
+        "balance": "0",
+        "nonce": "0",
+        "exists": false,
+        "activated": false
+      }
+    },
+    {
+      "label": "0x53 before activation (expect RPC refusal, no nonce used)",
+      "at": "2026-12-12T09:08:27.297Z",
+      "result": {
+        "error": "eth_sendRawTransaction: errcode: 80004, errmsg: INVALID_ACCOUNT_ADDRESS",
+        "code": -32600
+      }
+    },
+    {
+      "label": "status",
+      "at": "2026-12-12T10:23:03.940Z",
+      "block": "34485871",
+      "deployer": {
+        "address": "0x902424f108755054eCD263AD8A28D4d88685f8bE",
+        "balance": "49790000000000000",
+        "nonce": "0",
+        "exists": true,
+        "activated": true
+      },
+      "browser": {
+        "address": "0x99c0168B4962A9e31c1d1173742580036da55552",
+        "balance": "0",
+        "nonce": "0",
+        "exists": false,
+        "activated": false
+      }
+    },
+    {
+      "label": "activate browser key with 1 wei (self-paid by deployer)",
+      "at": "2026-12-12T10:23:17.869Z",
+      "hash": "0xbab65e843ee7fb810421f730af494298850f0889efea209840e6b57027c619cb",
+      "status": 1,
+      "block": "34485890",
+      "after": {
+        "address": "0x99c0168B4962A9e31c1d1173742580036da55552",
+        "balance": "1",
+        "nonce": "0",
+        "exists": true,
+        "activated": true
+      }
+    },
+    {
+      "label": "error",
+      "at": "2026-12-12T10:23:28.311Z",
+      "error": "eth_getBalance: cu limit exceeded; Request too fast per second. Please visit https://zan.top/ and register to unlock more.",
+      "code": -32011,
+      "data": {
+        "traceId": "1a269c771a0c1689"
+      }
+    },
+    {
+      "label": "GATE 0 #1: browser key (1 wei) sends 0x53, FaucetSponsor pays",
+      "at": "2026-12-12T10:24:17.768Z",
+      "hash": "0x96c1e94dc1e39f6eda42a300b4c1a90c78150228045ceb34f33d3a80e7365815",
+      "type": "0x53",
+      "payer": "0x0873e89858d3b08da1b7bd63a8846a12ffdb1356",
+      "gasLimit": "93319",
+      "maxFeePerGas": "10000000000",
+      "receipt": {
+        "status": 1,
+        "block": "34485902",
+        "gasUsed": "60527",
+        "from": "0x99c0168b4962a9e31c1d1173742580036da55552",
+        "logs": 1
+      },
+      "attribution": {
+        "verdict": "SPONSORED_SUCCESS",
+        "status": 1,
+        "gasUsed": "60527",
+        "effectiveGasPrice": "1000000000",
+        "feeWei": "60527000000000",
+        "senderBalanceBefore": "1",
+        "senderBalanceAfter": "1",
+        "senderDeltaWei": "0",
+        "note": "Other txs from the same sender in the same block would blur the delta; send one at a time when attributing."
+      }
+    },
+    {
+      "label": "GATE 0 #2: over-quota 0x53, FaucetSponsor declines, sender pays",
+      "at": "2026-12-12T10:24:30.862Z",
+      "preview": {
+        "willPay": true,
+        "raw": "0x0000000000000000000000000000000000000000000000000000000000000001"
+      },
+      "gasLimit": "1500000",
+      "maxFeePerGas": "10000000000",
+      "sent": true,
+      "hash": "0xeb41cce7cd011acca7bedf4c442f8dd486a7b2f55d133940058b260a3a0a09d3",
+      "receipt": {
+        "status": 1,
+        "block": "34485940",
+        "gasUsed": "60527",
+        "from": "0x902424f108755054ecd263ad8a28d4d88685f8be"
+      },
+      "attribution": {
+        "verdict": "SPONSORED_SUCCESS",
+        "status": 1,
+        "gasUsed": "60527",
+        "effectiveGasPrice": "1000000000",
+        "feeWei": "60527000000000",
+        "senderBalanceBefore": "49768999999999999",
+        "senderBalanceAfter": "49768999999999999",
+        "senderDeltaWei": "0",
+        "note": "Other txs from the same sender in the same block would blur the delta; send one at a time when attributing."
+      }
+    },
+    {
+      "label": "GATE 0 #2: over-quota 0x53, FaucetSponsor declines, sender pays",
+      "at": "2026-12-12T10:25:17.057Z",
+      "preview": {
+        "willPay": true,
+        "raw": "0x0000000000000000000000000000000000000000000000000000000000000001"
+      },
+      "gasLimit": "9000000",
+      "maxFeePerGas": "1000000000",
+      "sent": true,
+      "hash": "0x216725ae4f211d0c446e2d47d107bbdae1481d5daeda7ab81cc21a97fc959fb1",
+      "receipt": {
+        "status": 0,
+        "block": "34485987",
+        "gasUsed": "34942",
+        "from": "0x902424f108755054ecd263ad8a28d4d88685f8be"
+      },
+      "attribution": {
+        "verdict": "SPONSOR_DECLINED_SENDER_PAID",
+        "status": 0,
+        "gasUsed": "34942",
+        "effectiveGasPrice": "1000000000",
+        "feeWei": "34942000000000",
+        "senderBalanceBefore": "49768999999999999",
+        "senderBalanceAfter": "49734057999999999",
+        "senderDeltaWei": "-34942000000000",
+        "note": "Other txs from the same sender in the same block would blur the delta; send one at a time when attributing."
+      }
+    }
+  ],
+  "addresses": {
+    "deployer": "0x902424f108755054eCD263AD8A28D4d88685f8bE",
+    "browserKey": "0x99c0168B4962A9e31c1d1173742580036da55552",
+    "payer": "0x0873E89858D3B08da1B7Bd63a8846a12FfdB1356"
+  },
+  "verdict": {
+    "result": "PASS",
+    "decidedAt": "2026-12-12",
+    "sponsored": {
+      "hash": "0x96c1e94dc1e39f6eda42a300b4c1a90c78150228045ceb34f33d3a80e7365815",
+      "block": 34485902,
+      "note": "fresh browser-style key, activated with 1 wei, 0x53 via FaucetSponsor, status 1, sender balance 1 wei before and after"
+    },
+    "declined": {
+      "hash": "0x216725ae4f211d0c446e2d47d107bbdae1481d5daeda7ab81cc21a97fc959fb1",
+      "block": 34485987,
+      "note": "9,000,000 gas at 1 gwei > 0.0085 PROS left in FaucetSponsor daily allowance; status 0, sender paid 34,942 gas x 1 gwei"
+    },
+    "activation": {
+      "hash": "0xbab65e843ee7fb810421f730af494298850f0889efea209840e6b57027c619cb",
+      "block": 34485890
+    },
+    "unexpectedApproval": {
+      "hash": "0xeb41cce7cd011acca7bedf4c442f8dd486a7b2f55d133940058b260a3a0a09d3",
+      "block": 34485940,
+      "note": "kit-style over-quota sizing (0.015 PROS / eth_gasPrice = 1.5M gas) was APPROVED: reserve was 1.5M x 1 gwei. See PHAROS-FINDINGS #3"
+    }
+  }
+}
