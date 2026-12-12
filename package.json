@@ -17,6 +17,8 @@
     "test:sdk": "npm test -w @pharaday/sdk",
     "test:contracts": "cd contracts && forge test",
     "secret-scan": "node scripts/secret-scan.mjs",
-    "gate0": "node scripts/gate0.mjs"
+    "gate0": "node scripts/gate0.mjs",
+    "reproduce": "node scripts/reproduce.mjs",
+    "fee-attribution": "node scripts/fee-attribution.mjs"
   }
 }

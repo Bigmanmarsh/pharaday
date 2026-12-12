@@ -1,7 +1,7 @@
 name: ci
 on:
   push:
-    paths-ignore: ['evidence/stats.json']
+    paths-ignore: ['evidence/stats.json', 'evidence/fee-attribution.json', 'FEE-ATTRIBUTION.md']
   pull_request:
 jobs:
   test:
@@ -23,5 +23,7 @@ jobs:
       - name: Contract tests (rules, attacks, fuzz, local 500-bot storm)
         working-directory: contracts
         run: forge test -vv
+      - name: Reproduce against Atlantic (free reads, no keys)
+        run: npm run reproduce
       - name: Web app builds
         run: npm run build -w pharaday-web

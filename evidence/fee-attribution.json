@@ -1,0 +1,112 @@
+{
+ "0x96c1e94dc1e39f6eda42a300b4c1a90c78150228045ceb34f33d3a80e7365815": {
+  "from": "0x99c0168b4962a9e31c1d1173742580036da55552",
+  "block": 34485902,
+  "type": "0x53",
+  "payer": "0x0873e89858d3b08da1b7bd63a8846a12ffdb1356",
+  "sponsor": "FaucetSponsor",
+  "status": 1,
+  "feeWei": "60527000000000",
+  "senderDeltaWei": "0",
+  "verdict": "SPONSORED_SUCCESS"
+ },
+ "0x216725ae4f211d0c446e2d47d107bbdae1481d5daeda7ab81cc21a97fc959fb1": {
+  "from": "0x902424f108755054ecd263ad8a28d4d88685f8be",
+  "block": 34485987,
+  "type": "0x53",
+  "payer": "0x0873e89858d3b08da1b7bd63a8846a12ffdb1356",
+  "sponsor": "FaucetSponsor",
+  "status": 0,
+  "feeWei": "34942000000000",
+  "senderDeltaWei": "-34942000000000",
+  "verdict": "SPONSOR_DECLINED_SENDER_PAID"
+ },
+ "0xdbc36322379d0f056f5b98e9c00f26c63ae48a4910f00c67e6afb5510edffb8e": {
+  "from": "0x661f2b4f16389a2c5f9d1b8215d1f06905b94925",
+  "block": 34488597,
+  "type": "0x53",
+  "payer": "0x0873e89858d3b08da1b7bd63a8846a12ffdb1356",
+  "sponsor": "FaucetSponsor",
+  "status": 1,
+  "feeWei": "155111000000000",
+  "senderDeltaWei": "0",
+  "verdict": "SPONSORED_SUCCESS"
+ },
+ "0x582ecefa46664e6e5f91b8c0ea45700c7dbada51abab56aa6867efe03957d728": {
+  "from": "0x661f2b4f16389a2c5f9d1b8215d1f06905b94925",
+  "block": 34488640,
+  "type": "0x53",
+  "payer": "0x0873e89858d3b08da1b7bd63a8846a12ffdb1356",
+  "sponsor": "FaucetSponsor",
+  "status": 1,
+  "feeWei": "88636000000000",
+  "senderDeltaWei": "0",
+  "verdict": "SPONSORED_SUCCESS"
+ },
+ "0xe60efdf2f15cc743428471505ce5296c83c02d40b726ace3a9c0b305f3f245f2": {
+  "from": "0xe26828e15a6537c74d9fffb75c29ca1386206300",
+  "block": 34488720,
+  "type": "0x53",
+  "payer": "0x0873e89858d3b08da1b7bd63a8846a12ffdb1356",
+  "sponsor": "FaucetSponsor",
+  "status": 1,
+  "feeWei": "98291000000000",
+  "senderDeltaWei": "0",
+  "verdict": "SPONSORED_SUCCESS"
+ },
+ "0x9eb52229428ec3c7c59434bcea6c27a25319b55261c4a2b71539bae1b67d9693": {
+  "from": "0x661f2b4f16389a2c5f9d1b8215d1f06905b94925",
+  "block": 34488841,
+  "type": "0x53",
+  "payer": "0x0873e89858d3b08da1b7bd63a8846a12ffdb1356",
+  "sponsor": "FaucetSponsor",
+  "status": 1,
+  "feeWei": "95143000000000",
+  "senderDeltaWei": "0",
+  "verdict": "SPONSORED_SUCCESS"
+ },
+ "0xd03a874e8825bbab02dc4b91c5b2a87019dec9aeb499c9d208e9b9be612947a1": {
+  "from": "0xe26828e15a6537c74d9fffb75c29ca1386206300",
+  "block": 34488881,
+  "type": "0x53",
+  "payer": "0x0873e89858d3b08da1b7bd63a8846a12ffdb1356",
+  "sponsor": "FaucetSponsor",
+  "status": 1,
+  "feeWei": "75652000000000",
+  "senderDeltaWei": "0",
+  "verdict": "SPONSORED_SUCCESS"
+ },
+ "0xee77483faba335050c3da3ec9a8f04e20d1f0b5a0f7a1b5c28eb703dda84aba3": {
+  "from": "0xb5d56b701aa1451354f3dd34b2da458bd797e1e2",
+  "block": 34490623,
+  "type": "0x53",
+  "payer": "0x0873e89858d3b08da1b7bd63a8846a12ffdb1356",
+  "sponsor": "FaucetSponsor",
+  "status": 1,
+  "feeWei": "98291000000000",
+  "senderDeltaWei": "0",
+  "verdict": "SPONSORED_SUCCESS"
+ },
+ "0xf1d6ec01fec600b05d46deb8b1acfcf951ddfc6c277703b6432dcdeca2c24655": {
+  "from": "0x5bad191f3f9446511efae8202c5fcd5a0cc2b2cb",
+  "block": 34493805,
+  "type": "0x53",
+  "payer": "0x0873e89858d3b08da1b7bd63a8846a12ffdb1356",
+  "sponsor": "FaucetSponsor",
+  "status": 1,
+  "feeWei": "138011000000000",
+  "senderDeltaWei": "0",
+  "verdict": "SPONSORED_SUCCESS"
+ },
+ "0x794f3848cb28737797962daf071f039af27fb73a8076a3fee6335fd0a82a7b84": {
+  "from": "0xe26828e15a6537c74d9fffb75c29ca1386206300",
+  "block": 34495421,
+  "type": "0x53",
+  "payer": "0x0873e89858d3b08da1b7bd63a8846a12ffdb1356",
+  "sponsor": "FaucetSponsor",
+  "status": 1,
+  "feeWei": "55593000000000",
+  "senderDeltaWei": "0",
+  "verdict": "SPONSORED_SUCCESS"
+ }
+}

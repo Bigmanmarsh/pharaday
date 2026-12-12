@@ -15,9 +15,10 @@ The money is **tUSD, a test dollar with no value** (testnet only).
 |---|---|
 | Gate 0: a browser-style key with 1 wei sends a real `0x53` tx, sponsor pays | ✅ [tx](https://atlantic.pharosscan.xyz/tx/0x96c1e94dc1e39f6eda42a300b4c1a90c78150228045ceb34f33d3a80e7365815) · declined case, sender paid: [tx](https://atlantic.pharosscan.xyz/tx/0x216725ae4f211d0c446e2d47d107bbdae1481d5daeda7ab81cc21a97fc959fb1) |
 | `Pharaday` contract (app + Cage sponsor) | ✅ deployed, **source verified**: [`0x52B7…D08d`](https://atlantic.pharosscan.xyz/address/0x52B787f35Def4297538e63284Da50Ad93dA6D08d) |
-| `TestDollar` (tUSD) | ✅ deployed [`0xFFeb…314B`](https://atlantic.pharosscan.xyz/address/0xFFeb8e73d9E5Fd171EE02f8416F12dF02414314B) · verification pending (explorer API returns 403, see finding 5) |
+| `TestDollar` (tUSD) | ✅ deployed [`0xFFeb…314B`](https://atlantic.pharosscan.xyz/address/0xFFeb8e73d9E5Fd171EE02f8416F12dF02414314B) · explorer API returns 403 (finding 5), but `npm run reproduce` proves the bytecode matches this repo |
 | `@pharaday/sdk` | ✅ in repo, tests green · not on npm yet |
-| Contract tests | ✅ 32 pass (incl. fuzz, 512 runs each, and a local 500-bot storm) |
+| Contract tests | ✅ 36 pass (incl. fuzz, 512 runs each, and a local 500-bot storm), on every push via CI |
+| Check it yourself, no keys | ✅ `npm run reproduce`: 23/23 checks against Atlantic, incl. byte-for-byte code match · [SUBMISSION_PROOF.md](SUBMISSION_PROOF.md) · [FEE-ATTRIBUTION.md](FEE-ATTRIBUTION.md) (users paid 0 PROS) |
 | Sponsorship of our app on-chain | ⏳ allowlist (TargetedSponsor) and Track 1 funding (our own vault) requested, not granted yet |
 | Hosted web app | ✅ **https://pharaday.vercel.app**: open a space, invite links, PIN wallet, gasless join / payday / send (tested end to end on Atlantic) |
 | Payer dashboard + feedback | ✅ `#/people/<space>`: each person, what you paid them, their sends, free sends left, gas covered for them. `#/feedback`: notes signed by the account and sent gasless to [Feedback](https://atlantic.pharosscan.xyz/address/0x2d4e1Efe38F0e0DE3977a745603051ba5d765589), which stamps member/payer/visitor so roles can't be faked |
