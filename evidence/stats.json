@@ -1,5 +1,5 @@
 {
- "cursor": 34495452,
+ "cursor": 34495685,
  "events": [
   {
    "type": "SpaceCreated",
@@ -196,23 +196,21 @@
   }
  },
  "summary": {
-  "updatedAt": "2026-12-12T13:31:00.554Z",
-  "upToBlock": 34495452,
-  "realPeopleWhoSentGasless": 1,
-  "realSponsoredTxs": 1,
-  "realSponsoredTxsSucceeded": 1,
-  "realSpaces": 1,
+  "updatedAt": "2026-12-12T13:35:18.130Z",
+  "upToBlock": 34495685,
+  "realPeopleWhoSentGasless": 0,
+  "realSponsoredTxs": 0,
+  "realSponsoredTxsSucceeded": 0,
+  "realSpaces": 0,
   "realJoins": 0,
   "realSends": 0,
   "realRefusedSends": 0,
   "realPaydays": 0,
   "realFeedback": 0,
-  "realSponsoredBy": {
-   "FaucetSponsor": 1
-  },
-  "realGasSponsoredPros": 0.000138011,
+  "realSponsoredBy": {},
+  "realGasSponsoredPros": 0,
   "realUserGasPaidPros": 0,
-  "teamTxsExcluded": 7,
+  "teamTxsExcluded": 8,
   "note": "Real = not in evidence/team.json and not in a team space. Re-run: node scripts/stats.mjs"
  }
 }
