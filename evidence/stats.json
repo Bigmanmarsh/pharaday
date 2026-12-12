@@ -1,5 +1,5 @@
 {
- "cursor": 34506770,
+ "cursor": 34514376,
  "events": [
   {
    "type": "SpaceCreated",
@@ -144,6 +144,16 @@
    "to": "0x661f2b4F16389a2C5f9d1b8215D1F06905B94925",
    "amount": "1000000",
    "sendsLeft": "18"
+  },
+  {
+   "type": "Transfer",
+   "contract": "0xffeb8e73d9e5fd171ee02f8416f12df02414314b",
+   "block": 34513458,
+   "tx": "0x2c42be02f12cd31dac7018520c4a1210399a6b9328536f55515f1fed1d13f18b",
+   "logIndex": 1,
+   "from": "0x0000000000000000000000000000000000000000",
+   "to": "0x661f2b4F16389a2C5f9d1b8215D1F06905B94925",
+   "value": "10000000000"
   }
  ],
  "txs": {
@@ -267,11 +277,22 @@
    "gasPrice": "1000000000",
    "block": 34506682,
    "time": 1797095042
+  },
+  "0x2c42be02f12cd31dac7018520c4a1210399a6b9328536f55515f1fed1d13f18b": {
+   "from": "0x661f2b4F16389a2C5f9d1b8215D1F06905B94925",
+   "type": "0x53",
+   "payer": "0x0873E89858D3B08da1B7Bd63a8846a12FfdB1356",
+   "sponsor": "FaucetSponsor",
+   "status": 1,
+   "gasUsed": 54436,
+   "gasPrice": "1000000000",
+   "block": 34513458,
+   "time": 1797102512
   }
  },
  "summary": {
-  "updatedAt": "2026-12-12T17:06:05.545Z",
-  "upToBlock": 34506770,
+  "updatedAt": "2026-12-12T19:25:30.254Z",
+  "upToBlock": 34514376,
   "realPeopleWhoSentGasless": 1,
   "realSponsoredTxs": 1,
   "realSponsoredTxsSucceeded": 1,
@@ -286,7 +307,7 @@
   },
   "realGasSponsoredPros": 0.000098291,
   "realUserGasPaidPros": 0,
-  "teamTxsExcluded": 10,
+  "teamTxsExcluded": 11,
   "note": "Real = not in evidence/team.json and not in a team space. Re-run: node scripts/stats.mjs"
  }
 }
