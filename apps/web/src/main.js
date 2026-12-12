@@ -212,7 +212,8 @@ async function wallet() {
 async function pay() {
   const w = await getWallet('payer', { create: true, title: hasKey('payer') ? 'Enter your payer PIN' : 'Set a PIN for your payer account' });
   render('<div class="card">Loading…</div>');
-  if (!(await isActivated(w.address))) {
+  // activation never goes away, so remember it and skip the check next time
+  if (!store.get('activated:' + w.address, false) && !(await isActivated(w.address))) {
     render(`<form class="card" id="act"><h2>Activate your payer account</h2>
       <p>Payer accounts are opened by the Pharaday team. Enter the payer code you were given.</p>
       <input id="code" placeholder="Payer code" autocomplete="off"><button class="primary">Activate</button><div class="status" id="st"></div></form>`);
@@ -227,18 +228,25 @@ async function pay() {
     };
     return;
   }
+  store.set('activated:' + w.address, true);
   const spaceId = store.get('space:' + w.address, null);
   if (!spaceId) return createSpacePage(w);
   const sid = BigInt(spaceId);
-  const [s, bal] = await Promise.all([readApp('spaces', [sid]), usdBalance(w.address)]);
   const KEY = 'invites:' + w.address;
   const invites = store.get(KEY, []);
   const save = () => store.set(KEY, invites);
+  // All reads at once: the SDK sends them as one batch (one round trip).
   // open = this link can still be used (on-chain inviteSpace still points at our space)
-  const open = await Promise.all(invites.map((i) => (i.revoked ? false : readApp('inviteSpace', [i.addr]).then(([x]) => x !== 0n).catch(() => true))));
-  await resolveMembers(sid, invites, open);
+  const isIn = (a) => readApp('members', [a]).then(([x]) => x === sid).catch(() => true);
+  const [s, bal, open, inKnown] = await Promise.all([
+    readApp('spaces', [sid]), usdBalance(w.address),
+    Promise.all(invites.map((i) => (i.revoked || i.member ? false : readApp('inviteSpace', [i.addr]).then(([x]) => x !== 0n).catch(() => true)))),
+    Promise.all(invites.map((i) => (i.member ? isIn(i.member) : null))),
+  ]);
+  const hadMember = invites.map((i) => Boolean(i.member));
+  await resolveMembers(sid, invites, open); // only for links used since last time (sequential search, rare)
   save();
-  const inSpace = await Promise.all(invites.map((i) => (i.member ? readApp('members', [i.member]).then(([x]) => x === sid).catch(() => true) : false)));
+  const inSpace = await Promise.all(invites.map((i, k) => (hadMember[k] ? inKnown[k] : i.member ? isIn(i.member) : false)));
   const link = (i) => `${location.origin}/#/join/${spaceId}/${i.pk}`;
   const nameOf = (i) => (i.name ? esc(i.name) : '<span class="muted">no nickname</span>');
   const when = (t) => new Date(t).toLocaleString(undefined, { dateStyle: 'medium', timeStyle: 'short' });
@@ -387,9 +395,10 @@ async function resolveMembers(spaceId, invites, open) {
     }
   }
   for (let i = 0; i < invites.length; i++) {
-    if (open[i] || invites[i].member || invites[i].revoked) continue;
+    if (open[i] || invites[i].member || invites[i].revoked || invites[i].searched) continue;
     const found = await findInviteUse(invites[i].addr, invites[i].addedBlock ?? ADDR.deployBlock).catch(() => null);
     if (found) invites[i].member = found.member;
+    else invites[i].searched = true; // cancelled elsewhere or not found: don't search on every load
   }
 }
 

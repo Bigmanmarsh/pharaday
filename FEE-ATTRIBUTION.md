@@ -6,7 +6,7 @@ nothing and the sponsor paid. Labels never decide the verdict; balances do.
 
 | | PROS |
 |---|---|
-| Gas paid by sponsors (FaucetSponsor / TargetedSponsor) | 0.000865255 |
+| Gas paid by sponsors (FaucetSponsor / TargetedSponsor) | 0.001137089 |
 | Gas paid by app users themselves | **0.000000000** |
 | Gas paid on the one deliberate decline (Gate 0, by our test key) | 0.000034942 |
 
@@ -25,5 +25,8 @@ Verdicts: `SPONSORED_SUCCESS` sponsor paid and it worked · `SPONSOR_DECLINED_SE
 | 34490623 | join with invite | `0xb5d56b…` | team | FaucetSponsor | 1 | 0.000098291 | 0 | SPONSORED_SUCCESS | [tx](https://atlantic.pharosscan.xyz/tx/0xee77483faba335050c3da3ec9a8f04e20d1f0b5a0f7a1b5c28eb703dda84aba3) |
 | 34493805 | open a space | `0x5bad19…` | team | FaucetSponsor | 1 | 0.000138011 | 0 | SPONSORED_SUCCESS | [tx](https://atlantic.pharosscan.xyz/tx/0xf1d6ec01fec600b05d46deb8b1acfcf951ddfc6c277703b6432dcdeca2c24655) |
 | 34495421 | feedback | `0xe26828…` | team | FaucetSponsor | 1 | 0.000055593 | 0 | SPONSORED_SUCCESS | [tx](https://atlantic.pharosscan.xyz/tx/0x794f3848cb28737797962daf071f039af27fb73a8076a3fee6335fd0a82a7b84) |
+| 34501224 | join with invite | `0xfde7b6…` | real | FaucetSponsor | 1 | 0.000098291 | 0 | SPONSORED_SUCCESS | [tx](https://atlantic.pharosscan.xyz/tx/0xae11656cb9f73905dfccd7dd3b5f08a6fc9d5c9d6a74ce7e2419dd83740e106a) |
+| 34503399 | join with invite | `0x4b3dd0…` | team | FaucetSponsor | 1 | 0.000098291 | 0 | SPONSORED_SUCCESS | [tx](https://atlantic.pharosscan.xyz/tx/0xa217b686b671a49b529cc5cffaa723e9f9f3630c5543caadd516b3e8a779ce39) |
+| 34506682 | send tUSD | `0xe26828…` | team | FaucetSponsor | 1 | 0.000075252 | 0 | SPONSORED_SUCCESS | [tx](https://atlantic.pharosscan.xyz/tx/0x9874528d55f5fe3bb817fa47fa0b0aac9b17ffb7ef0496345e200e053d1bf325) |
 
-Up to block 34496380 of the hourly record. "team" = in [evidence/team.json](evidence/team.json) or a team space.
+Up to block 34506770 of the hourly record. "team" = in [evidence/team.json](evidence/team.json) or a team space.

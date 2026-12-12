@@ -52,15 +52,16 @@ export async function rattlePage(render) {
     <p class="muted">Under Pharos's rules, a refused sponsored transaction that is sent anyway is paid by the <b>sender</b>, not the pool.</p>
     <div id="rows">${cases.map((c, i) => `<div class="hrow" id="r${i}">${esc(c.label)} … <span class="muted">asking</span></div>`).join('')}</div>
   </section>`);
-  for (let i = 0; i < cases.length; i++) {
-    const c = cases[i];
+  // ask all at once (one batched round trip), fill rows as answers arrive
+  await Promise.all(cases.map(async (c, i) => {
     let v;
     try {
       const r = await askCage(rpc, ADDR.pharaday, me, c);
       v = r.approved ? ['good', 'Approved'] : ['bad', 'Refused: ' + (r.reason == null ? 'the caller is not the sender in the context' : REASONS[r.reason])];
     } catch (e) { v = ['bad', 'Error: ' + esc(e.message).slice(0, 80)]; }
-    document.getElementById('r' + i).innerHTML = `${esc(c.label)} → <b class="${v[0]}">${v[1]}</b>`;
-  }
+    const row = document.getElementById('r' + i);
+    if (row) row.innerHTML = `${esc(c.label)} → <b class="${v[0]}">${v[1]}</b>`;
+  }));
 }
 
 // ---------------------------------------------------------------- My people (payer dashboard)

@@ -43,10 +43,12 @@ export async function loadChain({ wantTx = () => true, onStep = () => {} } = {})
   let stale = false;
   if (head - from > BigInt(MAX_LIVE_CHUNKS * 900)) { stale = true; from = head - BigInt(MAX_LIVE_CHUNKS * 900); }
   const fresh = [];
-  for (let a = from; a <= head; a += 900n) {
-    const b = a + 899n < head ? a + 899n : head;
-    onStep(`Reading new blocks… ${Math.min(100, Math.round(Number(a - from) / Math.max(1, Number(head - from)) * 100))}%`);
-    const logs = await rpc('eth_getLogs', [{ address: [ADDR.pharaday, ADDR.dollar, FEEDBACK], fromBlock: hex(a), toBlock: hex(b) }]);
+  onStep('Reading new blocks…');
+  const ranges = [];
+  for (let a = from; a <= head; a += 900n) ranges.push([a, a + 899n < head ? a + 899n : head]);
+  // all ranges at once: the SDK batches them into a few round trips
+  const chunks = await Promise.all(ranges.map(([a, b]) => rpc('eth_getLogs', [{ address: [ADDR.pharaday, ADDR.dollar, FEEDBACK], fromBlock: hex(a), toBlock: hex(b) }])));
+  for (const logs of chunks) {
     for (const l of logs) {
       let e;
       try { e = all.parseLog(l); } catch { continue; }
@@ -58,11 +60,14 @@ export async function loadChain({ wantTx = () => true, onStep = () => {} } = {})
   }
   const events = [...db.events, ...fresh];
   const txs = { ...db.txs };
-  for (const ev of fresh) {
-    if (txs[ev.tx] || !wantTx(ev)) continue;
-    onStep('Reading gas details…');
-    const [tx, rc] = [await rpc('eth_getTransactionByHash', [ev.tx]), await rpc('eth_getTransactionReceipt', [ev.tx])];
+  const need = [...new Set(fresh.filter((ev) => !txs[ev.tx] && wantTx(ev)).map((ev) => ev.tx))];
+  onStep('Reading gas details…');
+  const details = await Promise.all(need.map(async (h) => {
+    const [tx, rc] = await Promise.all([rpc('eth_getTransactionByHash', [h]), rpc('eth_getTransactionReceipt', [h])]);
     const blk = await rpc('eth_getBlockByNumber', [rc.blockNumber, false]);
+    return { ev: { tx: h, block: Number(BigInt(rc.blockNumber)) }, tx, rc, blk };
+  }));
+  for (const { ev, tx, rc, blk } of details) {
     txs[ev.tx] = {
       from: getAddress(tx.from), type: tx.type, payer: tx.payer ? getAddress(tx.payer) : null,
       sponsor: tx.payer ? SPONSORS[tx.payer.toLowerCase()] || 'other' : 'self-paid',

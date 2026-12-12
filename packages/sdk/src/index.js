@@ -92,41 +92,71 @@ export function paymentContext(tx, sender) {
 
 /** Minimal JSON-RPC client usable in any browser (fetch) — no provider object needed. */
 // The public Atlantic RPC also has a per-second cap (errcode -32011 "Request too fast per second"),
-// so calls go one at a time with a small gap, and a -32011 waits and tries again (max 4 times).
-export function rpcClient(url = ATLANTIC.rpcUrl, fetchImpl = globalThis.fetch, { minGapMs = 120, maxRetries = 4 } = {}) {
-  let id = 0, chain = Promise.resolve(), last = 0;
+// so requests are paced, batched when made together, and a -32011 waits and tries again (max 4 times).
+export function rpcClient(url = ATLANTIC.rpcUrl, fetchImpl = globalThis.fetch, { minGapMs = 120, maxRetries = 4, batchWindowMs = 8, maxBatch = 20 } = {}) {
+  // Calls made close together (e.g. inside one Promise.all) go out as ONE JSON-RPC batch: one round trip
+  // instead of many. Batches are still paced (minGapMs) and a "too fast" (-32011) item is retried alone
+  // with backoff, so the public RPC's rate limits are respected.
+  let id = 0, last = 0, queue = [], timer = null, sending = Promise.resolve();
   const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
-  const once = async (method, params) => {
+  const pace = async () => {
     const wait = last + minGapMs - Date.now();
     if (wait > 0) await sleep(wait);
     last = Date.now();
-    return raw(method, params);
   };
-  async function rpc(method, params = []) {
-    const run = async () => {
-      for (let i = 0; ; i++) {
-        try { return await once(method, params); }
-        catch (e) { if (e.code !== -32011 || i >= maxRetries) throw e; await sleep(400 * 2 ** i); }
-      }
-    };
-    const p = chain.then(run, run);
-    chain = p.catch(() => {});
-    return p;
+  const toError = (method, err) => {
+    const e = new Error(`${method}: ${err.message}`);
+    e.code = err.code; e.data = err.data; e.rpcError = err;
+    return e;
+  };
+  async function post(body) {
+    const res = await fetchImpl(url, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) });
+    return res.json();
+  }
+  async function single(method, params) {
+    for (let i = 0; ; i++) {
+      await pace();
+      const j = await post({ jsonrpc: '2.0', id: ++id, method, params });
+      if (!j.error) return j.result;
+      if (j.error.code !== -32011 || i >= maxRetries) throw toError(method, j.error);
+      await sleep(400 * 2 ** i);
+    }
+  }
+  async function flush(items) {
+    if (items.length === 1) {
+      const it = items[0];
+      return single(it.method, it.params).then(it.resolve, it.reject);
+    }
+    await pace();
+    const reqs = items.map((it) => ({ jsonrpc: '2.0', id: (it.id = ++id), method: it.method, params: it.params }));
+    let out;
+    try { out = await post(reqs); } catch (e) { items.forEach((it) => it.reject(e)); return; }
+    if (!Array.isArray(out)) { // batch refused as a whole: fall back to one by one
+      for (const it of items) await single(it.method, it.params).then(it.resolve, it.reject);
+      return;
+    }
+    const byId = new Map(out.map((r) => [r.id, r]));
+    for (const it of items) {
+      const r = byId.get(it.id);
+      if (r && !r.error) it.resolve(r.result);
+      else if (!r || r.error.code === -32011) await single(it.method, it.params).then(it.resolve, it.reject);
+      else it.reject(toError(it.method, r.error));
+    }
+  }
+  function rpc(method, params = []) {
+    return new Promise((resolve, reject) => {
+      queue.push({ method, params, resolve, reject });
+      if (!timer) timer = setTimeout(() => {
+        timer = null;
+        const all = queue; queue = [];
+        for (let i = 0; i < all.length; i += maxBatch) {
+          const part = all.slice(i, i + maxBatch);
+          sending = sending.then(() => flush(part));
+        }
+      }, batchWindowMs);
+    });
   }
   return rpc;
-  async function raw(method, params) {
-    const res = await fetchImpl(url, {
-      method: 'POST', headers: { 'content-type': 'application/json' },
-      body: JSON.stringify({ jsonrpc: '2.0', id: ++id, method, params }),
-    });
-    const j = await res.json();
-    if (j.error) {
-      const e = new Error(`${method}: ${j.error.message}`);
-      e.code = j.error.code; e.data = j.error.data; e.rpcError = j.error;
-      throw e;
-    }
-    return j.result;
-  }
 }
 
 const hx = (v) => toBeHex(BigInt(v));
