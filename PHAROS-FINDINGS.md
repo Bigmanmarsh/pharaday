@@ -44,6 +44,9 @@ A ctx with 900k gas × **10 gwei** maxFee (0.009 > 0.0085) at call gasPrice 1 gw
 `eth_call` preview is honest.
 **Our fix (SDK):** `previewWillPay` always sends `gasPrice` = baseFee + min(tip, maxFee − baseFee).
 The fixed preview gives 9M → false and 90k → true.
+**Re-checked 12 Dec 2026, block 34512662** (read-only, `node scripts/recheck-finding3.mjs`): allowance 0.00952 PROS;
+95.2M gas @ maxFee 1 gwei → `true` with no gasPrice, `false` at 1 gwei; 1.9M gas @ maxFee **10 gwei**, call at 1 gwei → `true`
+(0.019 at maxFee > allowance). Reported to code@pharos.xyz.
 **Open:** FaucetSponsor's source isn't in the kit (its code is a 268-byte proxy). Read the
 implementation before reporting; check whether ChallengeSponsor / TargetedSponsor behave the same.
 **Report to:** a GitHub issue on the starter kit (not a security bug: the sponsor never overpays).
@@ -52,7 +55,7 @@ implementation before reporting; check whether ChallengeSponsor / TargetedSponso
 Besides 500 req / 5 min, a burst of ~4 parallel calls got `-32011 "cu limit exceeded; Request too
 fast per second"` (ZAN). Our script crashed *after* `eth_sendRawTransaction` succeeded, so the hash
 was nearly lost (found by scanning blocks). Lesson for any app: **save the tx hash before
-waiting**, and pace calls. The SDK now queues calls 120 ms apart and backs off on -32011.
+waiting**, and pace calls. The SDK now queues calls 120 ms apart and backs off on -32011. The RPC accepts JSON-RPC **batch** requests, so the SDK now batches reads (Pay page 8.7 s → 2.6 s).
 
 ## 5. Explorer verification: undocumented API, and one contract gets HTTP 403 — tooling, small
 The Step 2 guide says "verify on pharosscan" but not how. The explorer is run by SocialScan and accepts
