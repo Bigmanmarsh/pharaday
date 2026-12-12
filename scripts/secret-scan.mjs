@@ -4,7 +4,7 @@ import { execSync } from 'node:child_process';
 import { readFileSync, readdirSync, existsSync } from 'node:fs';
 const files = execSync('git ls-files -co --exclude-standard', { encoding: 'utf8' }).split('\n').filter(Boolean);
 const secrets = [];
-const dir = 'C:/hack10/.secrets';
+const dir = process.env.SECRETS_DIR || 'C:/hack10/.secrets'; // absent in CI: only the shape check runs
 if (existsSync(dir)) for (const f of readdirSync(dir)) {
   for (const m of readFileSync(`${dir}/${f}`, 'utf8').matchAll(/PRIVATE_KEY\w*=(0x)?([0-9a-fA-F]{64})/g)) secrets.push(m[2].toLowerCase());
 }

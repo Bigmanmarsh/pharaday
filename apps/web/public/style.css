@@ -26,3 +26,8 @@ button.link { border:0; background:none; color:var(--accent); padding:0 4px; fon
 .receipt { border-left:4px solid var(--accent); background:#f5f8ff; padding:10px 12px; margin:10px 0; border-radius:6px; }
 .hrow { padding:6px 0; border-bottom:1px solid var(--line); font-size:14px; word-break:break-all; }
 code { font-size:12px; word-break:break-all; }
+.tiles { display:grid; grid-template-columns:repeat(auto-fit,minmax(170px,1fr)); gap:10px; margin:12px 0; }
+.tile { border:1px solid var(--line); border-radius:10px; padding:12px; }
+.tile .big { font-size:28px; }
+nav { display:flex; flex-wrap:wrap; justify-content:flex-end; }
+@media (max-width:520px){ nav a { margin-left:10px; font-size:14px; } }

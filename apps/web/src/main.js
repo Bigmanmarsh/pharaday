@@ -4,6 +4,7 @@ import {
   activate, inviteSignature, history, explain, findInviteUse, getLogsRange, rpc,
 } from './chain.js';
 import { hasKey, keyAddress, unlocked, createKey, unlock, store } from './keys.js';
+import { statsPage, rattlePage } from './pages.js';
 
 const $ = (s, el = document) => el.querySelector(s);
 const app = $('#app');
@@ -338,6 +339,8 @@ async function route() {
     if (parts[0] === 'join' && parts[1] && parts[2]) return await join(BigInt(parts[1]), parts[2]);
     if (parts[0] === 'wallet') return await wallet();
     if (parts[0] === 'pay') return await pay();
+    if (parts[0] === 'stats') return await statsPage(render);
+    if (parts[0] === 'rattle') return await rattlePage(render);
     return home();
   } catch (e) {
     render(`<div class="card bad"><h2>Something went wrong</h2><p>${esc(explain(e))}</p><button onclick="location.reload()">Try again</button></div>`);

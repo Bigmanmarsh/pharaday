@@ -1,0 +1,115 @@
+{
+ "cursor": 34492285,
+ "events": [
+  {
+   "type": "SpaceCreated",
+   "block": 34488597,
+   "tx": "0xdbc36322379d0f056f5b98e9c00f26c63ae48a4910f00c67e6afb5510edffb8e",
+   "space": "1",
+   "admin": "0x661f2b4F16389a2C5f9d1b8215D1F06905B94925"
+  },
+  {
+   "type": "Joined",
+   "block": 34488720,
+   "tx": "0xe60efdf2f15cc743428471505ce5296c83c02d40b726ace3a9c0b305f3f245f2",
+   "space": "1",
+   "member": "0xE26828E15a6537c74d9FfFB75C29Ca1386206300",
+   "inviteKey": "0x5543f29A15802403335b0e2177658fA72a7C0b61"
+  },
+  {
+   "type": "Payday",
+   "block": 34488841,
+   "tx": "0x9eb52229428ec3c7c59434bcea6c27a25319b55261c4a2b71539bae1b67d9693",
+   "space": "1",
+   "period": "2",
+   "people": "1",
+   "total": "300000000"
+  },
+  {
+   "type": "Sent",
+   "block": 34488881,
+   "tx": "0xd03a874e8825bbab02dc4b91c5b2a87019dec9aeb499c9d208e9b9be612947a1",
+   "from": "0xE26828E15a6537c74d9FfFB75C29Ca1386206300",
+   "to": "0x661f2b4F16389a2C5f9d1b8215D1F06905B94925",
+   "amount": "25000000",
+   "sendsLeft": "19"
+  },
+  {
+   "type": "Joined",
+   "block": 34490623,
+   "tx": "0xee77483faba335050c3da3ec9a8f04e20d1f0b5a0f7a1b5c28eb703dda84aba3",
+   "space": "1",
+   "member": "0xB5D56B701AA1451354f3dD34b2dA458bd797E1e2",
+   "inviteKey": "0x8fE9B157cA25DcF175aAC23abcFDaf6a14788774"
+  }
+ ],
+ "txs": {
+  "0xdbc36322379d0f056f5b98e9c00f26c63ae48a4910f00c67e6afb5510edffb8e": {
+   "from": "0x661f2b4F16389a2C5f9d1b8215D1F06905B94925",
+   "type": "0x53",
+   "payer": "0x0873E89858D3B08da1B7Bd63a8846a12FfdB1356",
+   "sponsor": "FaucetSponsor",
+   "status": 1,
+   "gasUsed": 155111,
+   "gasPrice": "1000000000",
+   "block": 34488597
+  },
+  "0xe60efdf2f15cc743428471505ce5296c83c02d40b726ace3a9c0b305f3f245f2": {
+   "from": "0xE26828E15a6537c74d9FfFB75C29Ca1386206300",
+   "type": "0x53",
+   "payer": "0x0873E89858D3B08da1B7Bd63a8846a12FfdB1356",
+   "sponsor": "FaucetSponsor",
+   "status": 1,
+   "gasUsed": 98291,
+   "gasPrice": "1000000000",
+   "block": 34488720
+  },
+  "0x9eb52229428ec3c7c59434bcea6c27a25319b55261c4a2b71539bae1b67d9693": {
+   "from": "0x661f2b4F16389a2C5f9d1b8215D1F06905B94925",
+   "type": "0x53",
+   "payer": "0x0873E89858D3B08da1B7Bd63a8846a12FfdB1356",
+   "sponsor": "FaucetSponsor",
+   "status": 1,
+   "gasUsed": 95143,
+   "gasPrice": "1000000000",
+   "block": 34488841
+  },
+  "0xd03a874e8825bbab02dc4b91c5b2a87019dec9aeb499c9d208e9b9be612947a1": {
+   "from": "0xE26828E15a6537c74d9FfFB75C29Ca1386206300",
+   "type": "0x53",
+   "payer": "0x0873E89858D3B08da1B7Bd63a8846a12FfdB1356",
+   "sponsor": "FaucetSponsor",
+   "status": 1,
+   "gasUsed": 75652,
+   "gasPrice": "1000000000",
+   "block": 34488881
+  },
+  "0xee77483faba335050c3da3ec9a8f04e20d1f0b5a0f7a1b5c28eb703dda84aba3": {
+   "from": "0xB5D56B701AA1451354f3dD34b2dA458bd797E1e2",
+   "type": "0x53",
+   "payer": "0x0873E89858D3B08da1B7Bd63a8846a12FfdB1356",
+   "sponsor": "FaucetSponsor",
+   "status": 1,
+   "gasUsed": 98291,
+   "gasPrice": "1000000000",
+   "block": 34490623
+  }
+ },
+ "summary": {
+  "updatedAt": "2026-12-12T12:29:47.335Z",
+  "upToBlock": 34492285,
+  "realPeopleWhoSentGasless": 0,
+  "realSponsoredTxs": 0,
+  "realSponsoredTxsSucceeded": 0,
+  "realSpaces": 0,
+  "realJoins": 0,
+  "realSends": 0,
+  "realRefusedSends": 0,
+  "realPaydays": 0,
+  "realSponsoredBy": {},
+  "realGasSponsoredPros": 0,
+  "realUserGasPaidPros": 0,
+  "teamTxsExcluded": 5,
+  "note": "Real = not in evidence/team.json and not in a team space. Re-run: node scripts/stats.mjs"
+ }
+}

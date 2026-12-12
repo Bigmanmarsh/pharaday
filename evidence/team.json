@@ -1,0 +1,9 @@
+{
+  "note": "Excluded from the public user count: our own keys and our test space. Anyone can check these on pharosscan.",
+  "addresses": [
+    "0x902424f108755054eCD263AD8A28D4d88685f8bE",
+    "0x1Ee4fDc6c2f83d804A9eec2035eF489d99fd022d",
+    "0x99c0168B4962A9e31c1d1173742580036da55552"
+  ],
+  "spaces": [1]
+}

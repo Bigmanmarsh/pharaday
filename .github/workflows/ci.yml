@@ -1,0 +1,26 @@
+name: ci
+on:
+  push:
+  pull_request:
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+      - run: npm ci
+      - name: Secret scan (no keys in the repo)
+        run: node scripts/secret-scan.mjs
+      - name: SDK tests (signing byte-identical to the official kit)
+        run: npm run test:sdk
+      - uses: foundry-rs/foundry-toolchain@v1
+        with:
+          version: v1.10.1
+      - name: Contract tests (rules, attacks, fuzz, local 500-bot storm)
+        working-directory: contracts
+        run: forge test -vv
+      - name: Web app builds
+        run: npm run build -w pharaday-web
