@@ -125,6 +125,9 @@ export async function gasless(wallet, to, data, onStep = () => {}) {
     ['Pharos TargetedSponsor', ATLANTIC.targetedSponsor],
     ['Pharos FaucetSponsor', ATLANTIC.faucetSponsor],
   ];
+  // Track 1: Pharaday's own vault pays first, but only for calls to Pharaday and only once the vault is funded.
+  // (Its willPay approves only member joins and sends; everything else falls through to Pharos's sponsors.)
+  if (to.toLowerCase() === ADDR.pharaday.toLowerCase() && (await ownVaultReady(gasLimit))) sponsors.unshift(['Pharaday gas pool', ADDR.pharaday]);
   for (const [name, payer] of sponsors) {
     onStep(`Asking ${name} to pay…`);
     const r = await sendSponsored(rpc, wallet, { to, data, payer, gasLimit, maxFeePerGas: 2_000_000_000n });
@@ -135,6 +138,22 @@ export async function gasless(wallet, to, data, onStep = () => {}) {
     return { hash: r.sentHash, receipt, sponsor: name, who, logs: receipt.logs };
   }
   throw new Error('No sponsor will pay for this right now (daily allowance used up?). Try again tomorrow.');
+}
+
+const REGISTRY = ATLANTIC.sponsorRegistry;
+const regI = new Interface(['function lockedBalanceOf(address) view returns (uint256)', 'function maxGasPriceOf(address) view returns (uint256)']);
+let vaultCache = null;
+/** Is Pharaday's own vault funded enough to cover this call at its max gas price? (cached 60 s) */
+export async function ownVaultReady(gasLimit) {
+  if (!vaultCache || Date.now() - vaultCache.at > 60_000) {
+    try {
+      const [l] = await read(REGISTRY, regI, 'lockedBalanceOf', [ADDR.pharaday]);
+      const [p] = await read(REGISTRY, regI, 'maxGasPriceOf', [ADDR.pharaday]);
+      vaultCache = { at: Date.now(), locked: l, price: p };
+    } catch { return false; }
+  }
+  const { locked, price } = vaultCache;
+  return price > 0n && locked >= 10n ** 18n && locked >= BigInt(gasLimit) * price * 100n;
 }
 
 export function parseLogs(logs) {
