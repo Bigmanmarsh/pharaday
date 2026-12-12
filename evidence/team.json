@@ -7,10 +7,9 @@
     "0x5baD191F3f9446511EFAe8202C5fcD5A0cc2b2cB"
   ],
   "spaces": [
-    1,
-    2
+    1
   ],
   "labels": {
-    "0x5baD191F3f9446511EFAe8202C5fcD5A0cc2b2cB": "Marshall (space #2 payer)"
+    "0x5baD191F3f9446511EFAe8202C5fcD5A0cc2b2cB": "Marshall (space #2 payer; his invitees count as real users)"
   }
 }

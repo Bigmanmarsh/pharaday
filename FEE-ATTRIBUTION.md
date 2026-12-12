@@ -26,4 +26,4 @@ Verdicts: `SPONSORED_SUCCESS` sponsor paid and it worked · `SPONSOR_DECLINED_SE
 | 34493805 | open a space | `0x5bad19…` | team | FaucetSponsor | 1 | 0.000138011 | 0 | SPONSORED_SUCCESS | [tx](https://atlantic.pharosscan.xyz/tx/0xf1d6ec01fec600b05d46deb8b1acfcf951ddfc6c277703b6432dcdeca2c24655) |
 | 34495421 | feedback | `0xe26828…` | team | FaucetSponsor | 1 | 0.000055593 | 0 | SPONSORED_SUCCESS | [tx](https://atlantic.pharosscan.xyz/tx/0x794f3848cb28737797962daf071f039af27fb73a8076a3fee6335fd0a82a7b84) |
 
-Up to block 34496055 of the hourly record. "team" = in [evidence/team.json](evidence/team.json) or a team space.
+Up to block 34496380 of the hourly record. "team" = in [evidence/team.json](evidence/team.json) or a team space.
