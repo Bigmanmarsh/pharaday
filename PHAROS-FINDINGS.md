@@ -49,7 +49,7 @@ The fixed preview gives 9M → false and 90k → true.
 (0.019 at maxFee > allowance). Reported to code@pharos.xyz.
 **Open:** FaucetSponsor's source isn't in the kit (its code is a 268-byte proxy). Read the
 implementation before reporting; check whether ChallengeSponsor / TargetedSponsor behave the same.
-**Report to:** a GitHub issue on the starter kit (not a security bug: the sponsor never overpays).
+**Reported:** [starter kit issue #4](https://github.com/code-tsao/pharos-sponsored-tx-challenge-starter-kit/issues/4) (12 Dec 2026) and code@pharos.xyz. Not a security bug: the sponsor never overpays.
 
 ## 4. The public RPC has a per-second cap too — small, app-relevant
 Besides 500 req / 5 min, a burst of ~4 parallel calls got `-32011 "cu limit exceeded; Request too
