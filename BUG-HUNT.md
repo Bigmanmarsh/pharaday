@@ -49,5 +49,5 @@ Stories with no new bugs:
 
 ## Still open
 
-- The hourly `stats` GitHub job is active but has not run on schedule yet. F2 makes the app correct without it; a manual "Run workflow" once usually starts the schedule.
+- The hourly `stats` GitHub job had never run on schedule. Started by hand on 12 Dec (run #1 succeeded, record refreshed to block 34514376); watch that the hourly runs follow.
 - Invite links and nicknames live on the payer's device (and in the backup code). Moving with only the private key keeps the space and members (on-chain) but not unused links or nicknames.
