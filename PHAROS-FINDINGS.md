@@ -53,3 +53,12 @@ Besides 500 req / 5 min, a burst of ~4 parallel calls got `-32011 "cu limit exce
 fast per second"` (ZAN). Our script crashed *after* `eth_sendRawTransaction` succeeded, so the hash
 was nearly lost (found by scanning blocks). Lesson for any app: **save the tx hash before
 waiting**, and pace calls. The SDK now queues calls 120 ms apart and backs off on -32011.
+
+## 5. Explorer verification: undocumented API, and one contract gets HTTP 403 — tooling, small
+The Step 2 guide says "verify on pharosscan" but not how. The explorer is run by SocialScan and accepts
+the Etherscan-style `verifysourcecode` at `api.socialscan.io/pharos-atlantic-testnet/v1/explorer/command_api/contract`
+(endpoint credit: hackid02/pharos-lanes). Pharaday verified first try (`Pass - Verified`). TestDollar's
+request got **HTTP 403 Forbidden (HTML page, not JSON)** three times, with and without the empty
+constructor-args field, while a re-send for Pharaday from the same machine was answered normally.
+Same compiler, same settings; Pharaday's upload even contains TestDollar.sol. Cause unknown (a WAF rule?).
+Repro: `node scripts/verify.mjs TestDollar`. Workaround: the explorer's web form.

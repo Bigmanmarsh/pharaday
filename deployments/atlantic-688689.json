@@ -1,0 +1,27 @@
+{
+  "network": "Pharos Atlantic",
+  "chainId": 688689,
+  "deployer": "0x902424f108755054eCD263AD8A28D4d88685f8bE",
+  "at": "2026-12-12T10:56:52.299Z",
+  "TestDollar": {
+    "address": "0xFFeb8e73d9E5Fd171EE02f8416F12dF02414314B",
+    "tx": "0xe78e5460f56f5b544bc0e83c309c8a7a23ebc4bff2878c94daf300dc52329def",
+    "block": 34487495,
+    "gasUsed": "507812"
+  },
+  "Pharaday": {
+    "address": "0x52B787f35Def4297538e63284Da50Ad93dA6D08d",
+    "tx": "0xd57c2c663e52c58c8c52404449556dbcdf26c2dc326cc954deeeae0aea59a589",
+    "block": 34487500,
+    "gasUsed": "2883570",
+    "constructorArgs": [
+      "0xFFeb8e73d9E5Fd171EE02f8416F12dF02414314B",
+      "0x6971878d08a820dcd2ac83a879752788ade4f6c5"
+    ]
+  },
+  "setOperator": {
+    "tx": "0x59be41da809f2673929a4b1b1c692d1ceee64ffd4b21936f2da1024b664a9ac9",
+    "block": 34487504
+  },
+  "costWei": "3436595000000000"
+}
