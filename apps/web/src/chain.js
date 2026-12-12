@@ -16,6 +16,8 @@ export const appI = new Interface([
   'function leave()',
   'function createSpace(uint32 sendsPerPeriod, uint128 maxPerSend, uint128 gasBudgetWei) returns (uint256)',
   'function addInvites(uint256 id, address[] keys)',
+  'function revokeInvite(uint256 id, address key)',
+  'function removeMember(uint256 id, address member)',
   'function payday(uint256 id, address[] to, uint256[] amounts)',
   'function spaceCount() view returns (uint256)',
   'function spaces(uint256) view returns (address admin, uint32 period, uint32 sendsPerPeriod, uint16 seats, uint16 memberCount, bool paused, uint128 maxPerSend, uint128 gasBudgetWei, uint64 lastPayday)',

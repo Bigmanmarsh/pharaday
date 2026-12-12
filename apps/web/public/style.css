@@ -40,3 +40,9 @@ tr.gone td { opacity:.55; }
 .notetext { margin-top:4px; white-space:pre-wrap; word-break:break-word; }
 textarea, select { width:100%; box-sizing:border-box; font:inherit; padding:10px; border:1px solid var(--line); border-radius:8px; margin:6px 0; background:transparent; color:inherit; }
 label.star { margin-right:12px; cursor:pointer; }
+.inv { display:flex; flex-wrap:wrap; justify-content:space-between; gap:6px; align-items:center; }
+.person { display:flex; flex-wrap:wrap; gap:10px; align-items:center; }
+.person .nick { max-width:11em; margin:0; padding:6px 8px; }
+.gone { opacity:.55; }
+button.link.bad { color:#b42318; }
+h4 { margin:14px 0 6px; }

@@ -22,6 +22,8 @@ The money is **tUSD, a test dollar with no value** (testnet only).
 | Sponsorship of our app on-chain | ⏳ allowlist (TargetedSponsor) and Track 1 funding (our own vault) requested, not granted yet |
 | Hosted web app | ✅ **https://pharaday.vercel.app**: open a space, invite links, PIN wallet, gasless join / payday / send (tested end to end on Atlantic) |
 | Payer dashboard + feedback | ✅ `#/people/<space>`: each person, what you paid them, their sends, free sends left, gas covered for them. `#/feedback`: notes signed by the account and sent gasless to [Feedback](https://atlantic.pharosscan.xyz/address/0x2d4e1Efe38F0e0DE3977a745603051ba5d765589), which stamps member/payer/visitor so roles can't be faked |
+| Accounts without a wallet app | ✅ key made in the browser, locked by a PIN · **backup code** (copy/paste, opens only with the PIN) and Restore on any device · optional "show private key" (e.g. for MetaMask) |
+| Payer controls | ✅ one named invite link per person with copied / used status, cancel a link, nicknames (private, kept in the backup), **remove a member** to stop paying their gas, payday "same amount for everyone" |
 | Real outside users | ⏳ inviting now (counted publicly, team excluded) |
 | A/B/C boundaries vs ChallengeSponsor, B control tx | ⏳ waiting for our account pack |
 

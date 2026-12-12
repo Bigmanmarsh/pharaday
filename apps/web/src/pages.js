@@ -1,5 +1,6 @@
 // Public pages: Stats (real usage, team excluded) and Rattle the Cage (live willPay verdicts).
-import { formatUnits } from 'ethers';
+import { formatUnits, getAddress } from 'ethers';
+import { keyAddress, store } from './keys.js';
 import { cageCases, askCage } from './cage-cases.js';
 import { ADDR, EXPLORER, REASONS, rpc, usd, readApp } from './chain.js';
 import { loadChain, spaceReport, allNotes, KINDS, ROLES } from './data.js';
@@ -92,9 +93,14 @@ export async function peoplePage(render, spaceId) {
   }).map((x) => x.catch(() => ({ inSpace: true, sendsLeft: null }))));
   const [s] = [await readApp('spaces', [BigInt(spaceId)])];
   const T = r.totals;
+  const names = {};
+  const mine = keyAddress('payer');
+  if (mine && r.admin && mine.toLowerCase() === r.admin.toLowerCase()) {
+    for (const i of store.get('invites:' + getAddress(mine), [])) if (i.member && i.name) names[i.member.toLowerCase()] = i.name;
+  }
   const tile = (n, label) => `<div class="tile"><div class="big">${n}</div><div class="muted">${label}</div></div>`;
   const rows = r.people.map((p, i) => `<tr class="${live[i].inSpace ? '' : 'gone'}">
-    <td><a href="${EXPLORER}/address/${p.address}" target="_blank" rel="noopener">${short(p.address)}</a>${live[i].inSpace ? '' : ' <span class="muted">(left)</span>'}</td>
+    <td>${names[p.address.toLowerCase()] ? `<b>${esc(names[p.address.toLowerCase()])}</b> ` : ''}<a href="${EXPLORER}/address/${p.address}" target="_blank" rel="noopener">${short(p.address)}</a>${live[i].inSpace ? '' : ' <span class="muted">(left)</span>'}</td>
     <td>${when(p.joinedTime)}</td>
     <td class="num">${usd(p.received)}</td>
     <td class="num">${p.sentCount} · ${usd(p.sentTotal)}</td>

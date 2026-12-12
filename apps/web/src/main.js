@@ -3,7 +3,7 @@ import {
   ADDR, EXPLORER, appI, usdI, REASONS, usd, toUsd, readApp, usdBalance, isActivated, gasless, parseLogs,
   activate, inviteSignature, history, explain, findInviteUse, getLogsRange, rpc,
 } from './chain.js';
-import { hasKey, keyAddress, unlocked, createKey, unlock, store } from './keys.js';
+import { hasKey, keyAddress, unlocked, createKey, unlock, store, makeBackup, readBackup, restoreBackup, revealKey, importKey } from './keys.js';
 import { statsPage, rattlePage, peoplePage } from './pages.js';
 import { FEEDBACK, fbI, KINDS } from './data.js';
 
@@ -48,6 +48,7 @@ function pinForm({ title, confirm }) {
     ${confirm ? '<input id="pin2" type="password" inputmode="numeric" placeholder="Same PIN again" required autocomplete="new-password">' : ''}
     <button class="primary" type="submit">${confirm ? 'Set PIN' : 'Unlock'}</button>
     <div class="status" id="pinstatus"></div>
+    ${confirm ? '<p class="muted">Already have an account from another browser? <a href="#/restore">Restore it</a> instead.</p>' : ''}
   </form>`;
 }
 async function getWallet(role, { create = false, title } = {}) {
@@ -93,6 +94,7 @@ function home() {
       <a class="button primary" href="#/wallet">${hasKey('member') ? 'Open my wallet' : 'I got an invite link'}</a>
       <a class="button" href="#/pay">I pay people</a>
     </div>
+    <p class="muted">New phone or browser? <a href="#/restore">Restore your account</a>.</p>
   </section>
   <section class="card">
     <h3>How it works</h3>
@@ -149,7 +151,8 @@ async function join(spaceId, invitePk) {
 async function wallet() {
   if (!hasKey('member')) {
     return render(`<div class="card"><h2>No wallet on this device yet</h2><p>Open the invite link the person who pays you sent you.
-    It looks like <code>…/#/join/1/0x…</code></p></div>`);
+    It looks like <code>…/#/join/1/0x…</code></p>
+    <p>Used Pharaday in another browser? <a class="button" href="#/restore">Restore from a backup</a></p></div>`);
   }
   const w = await getWallet('member');
   render('<div class="card">Loading your wallet…</div>');
@@ -172,7 +175,9 @@ async function wallet() {
     <button class="primary" type="submit" ${sendsLeft === 0n ? 'disabled' : ''}>Send with zero gas</button>
     <div class="status" id="st"></div><div id="out"></div>
   </form>
-  <section class="card"><h3>History</h3><div id="hist" class="muted">Loading…</div></section>`);
+  <section class="card"><h3>History</h3><div id="hist" class="muted">Loading…</div></section>
+  ${backupCard('member')}`);
+  wireBackup('member');
   $('#copy').onclick = () => navigator.clipboard.writeText(w.address);
   $('#send').onsubmit = async (ev) => {
     ev.preventDefault();
@@ -224,16 +229,32 @@ async function pay() {
   }
   const spaceId = store.get('space:' + w.address, null);
   if (!spaceId) return createSpacePage(w);
-  const [s, bal] = await Promise.all([readApp('spaces', [BigInt(spaceId)]), usdBalance(w.address)]);
-  const invites = store.get('invites:' + w.address, []);
-  const inviteState = await Promise.all(invites.map((i) => readApp('inviteSpace', [i.addr]).then(([x]) => x !== 0n).catch(() => true)));
-  const members = await spaceMembers(BigInt(spaceId), w.address, invites, inviteState);
+  const sid = BigInt(spaceId);
+  const [s, bal] = await Promise.all([readApp('spaces', [sid]), usdBalance(w.address)]);
+  const KEY = 'invites:' + w.address;
+  const invites = store.get(KEY, []);
+  const save = () => store.set(KEY, invites);
+  // open = this link can still be used (on-chain inviteSpace still points at our space)
+  const open = await Promise.all(invites.map((i) => (i.revoked ? false : readApp('inviteSpace', [i.addr]).then(([x]) => x !== 0n).catch(() => true))));
+  await resolveMembers(sid, invites, open);
+  save();
+  const inSpace = await Promise.all(invites.map((i) => (i.member ? readApp('members', [i.member]).then(([x]) => x === sid).catch(() => true) : false)));
+  const link = (i) => `${location.origin}/#/join/${spaceId}/${i.pk}`;
+  const nameOf = (i) => (i.name ? esc(i.name) : '<span class="muted">no nickname</span>');
+  const when = (t) => new Date(t).toLocaleString(undefined, { dateStyle: 'medium', timeStyle: 'short' });
+  const waiting = invites.map((x, k) => ({ x, k })).filter(({ k }) => open[k]);
+  const people = invites.map((x, k) => ({ x, k })).filter(({ x }) => x.member);
+  const current = people.filter(({ k }) => inSpace[k]);
+  const other = invites.map((x, k) => ({ x, k })).filter(({ x, k }) => !open[k] && !x.member);
+  const approved = s.seats !== 0n;
+
   render(`
   <section class="card">
     <h2>Your space #${spaceId}</h2>
-    ${s.seats === 0n ? `<p class="warn">Waiting for approval. Send your space number <b>#${spaceId}</b> to the Pharaday team.</p>` : `<p class="good">Approved for ${s.seats} people.</p>`}
+    ${approved ? `<p class="good">Approved for ${s.seats} people · ${s.memberCount} joined.</p>`
+      : `<p class="warn"><b>Waiting for approval.</b> Invite links won't work yet. Send your space number <b>#${spaceId}</b> to the Pharaday team.</p>`}
     <p><a class="button primary" href="#/people/${spaceId}">See my people: payments, gas covered, feedback</a></p>
-    <div class="muted">${s.memberCount} members · ${s.sendsPerPeriod} free sends each per period · max ${usd(s.maxPerSend)} tUSD per send · period ${s.period} · payer ${addrLink(w.address)}</div>
+    <div class="muted">${s.sendsPerPeriod} free sends each per period · max ${usd(s.maxPerSend)} tUSD per send · period ${s.period} · payer ${addrLink(w.address)}</div>
   </section>
   <section class="card">
     <h3>Test dollars to pay with</h3>
@@ -241,19 +262,96 @@ async function pay() {
     <button id="drip">Get 10,000 test dollars (no value)</button><div class="status" id="dst"></div>
   </section>
   <section class="card">
-    <h3>Invite people</h3>
-    <div class="row"><input id="n" type="number" min="1" max="20" value="3" style="max-width:6em"><button class="primary" id="mk">Make invite links</button></div>
+    <h3>Invite someone</h3>
+    <div class="row"><input id="nick" maxlength="40" placeholder="Their nickname, e.g. Tolu"><button class="primary" id="mk">Make invite link</button></div>
+    <p class="muted">One link = one person. Nicknames are private: they stay on this device and in your backup code.</p>
     <div class="status" id="ist"></div>
-    <div id="links">${invites.map((i, k) => `<div class="hrow">${inviteState[k] ? '' : '<s>'}<code>${location.origin}/#/join/${spaceId}/${i.pk}</code>${inviteState[k] ? ` <button class="link" data-copy="${location.origin}/#/join/${spaceId}/${i.pk}">copy</button>` : '</s> used'}</div>`).join('') || '<span class="muted">No invites yet.</span>'}</div>
-    <p class="muted">Each link works once. Send it privately (WhatsApp, DM). Whoever opens it first gets the seat.</p>
+    <h4>Links waiting to be used (${waiting.length})</h4>
+    ${waiting.map(({ x, k }) => `<div class="hrow inv">
+      <div><b>${nameOf(x)}</b> · ${x.copiedAt ? `<span class="good">copied ${when(x.copiedAt)}</span>` : '<span class="warn">not copied yet</span>'} · not used yet</div>
+      <div class="row"><button class="link" data-copy="${k}">copy link</button>${navigator.share ? ` <button class="link" data-share="${k}">share</button>` : ''} <button class="link bad" data-cancel="${k}">cancel link</button></div>
+    </div>`).join('') || '<p class="muted">None. Make one above.</p>'}
+    ${other.length ? `<p class="muted">${other.length} cancelled or used link${other.length > 1 ? 's' : ''} (not shown).</p>` : ''}
+  </section>
+  <section class="card">
+    <h3>My people (${current.length})</h3>
+    ${people.length ? people.map(({ x, k }) => `<div class="hrow person ${inSpace[k] ? '' : 'gone'}">
+      <input class="nick" data-name="${k}" value="${esc(x.name || '')}" placeholder="add a nickname" maxlength="40">
+      <span>${addrLink(x.member)}</span>
+      <span>${inSpace[k] ? '<span class="good">in your space</span>' : '<span class="muted">removed / left</span>'}</span>
+      ${inSpace[k] ? `<button class="link bad" data-remove="${k}">remove</button>` : ''}
+    </div>`).join('') : '<p class="muted">Nobody has joined yet.</p>'}
+    <p class="muted">Remove = you stop paying their gas. They keep the tUSD they already have, but can't send from your space anymore.</p>
+    <div class="status" id="rst"></div>
   </section>
   <form class="card" id="payday">
     <h3>Payday</h3>
-    ${members.length ? members.map((a) => `<div class="row"><span style="flex:1">${addrLink(a)}</span><input data-to="${a}" type="number" min="0" step="0.01" placeholder="tUSD" style="max-width:8em"></div>`).join('') : '<p class="muted">No members yet.</p>'}
-    <button class="primary" ${members.length ? '' : 'disabled'}>Pay and recharge everyone</button>
+    ${current.length ? `<div class="row"><input id="same" type="number" min="0" step="0.01" placeholder="Same amount for everyone" style="max-width:14em"><button type="button" id="fill">Fill everyone</button></div>` : ''}
+    ${current.length ? current.map(({ x }) => `<div class="row"><span style="flex:1"><b>${nameOf(x)}</b> · ${addrLink(x.member)}</span><input data-to="${x.member}" type="number" min="0" step="0.01" placeholder="tUSD" style="max-width:8em"></div>`).join('') : '<p class="muted">No members yet.</p>'}
+    <button class="primary" ${current.length ? '' : 'disabled'}>Pay and recharge everyone</button>
+    <div class="muted" id="ptotal"></div>
     <div class="status" id="pst"></div><div id="pout"></div>
-  </form>`);
-  document.querySelectorAll('[data-copy]').forEach((b) => { b.onclick = () => navigator.clipboard.writeText(b.dataset.copy); });
+  </form>
+  ${backupCard('payer')}`);
+  wireBackup('payer');
+
+  // invites
+  document.querySelectorAll('[data-copy]').forEach((b) => { b.onclick = async () => {
+    const i = invites[b.dataset.copy];
+    await navigator.clipboard.writeText(link(i)).catch(() => {});
+    i.copiedAt = Date.now(); save();
+    b.textContent = 'copied ✓';
+    b.closest('.inv').querySelector('.warn, .good').outerHTML = `<span class="good">copied ${when(i.copiedAt)}</span>`;
+  }; });
+  document.querySelectorAll('[data-share]').forEach((b) => { b.onclick = async () => {
+    const i = invites[b.dataset.share];
+    try {
+      await navigator.share({ title: 'Pharaday invite', text: `${i.name ? i.name + ', here' : 'Here'} is your Pharaday invite (test dollars, zero gas). Open it and set a PIN:`, url: link(i) });
+      i.copiedAt = Date.now(); save(); pay();
+    } catch { /* closed */ }
+  }; });
+  document.querySelectorAll('[data-cancel]').forEach((b) => { b.onclick = async () => {
+    if (b.dataset.armed !== '1') { b.dataset.armed = '1'; b.textContent = 'tap again to cancel'; return; }
+    const i = invites[b.dataset.cancel];
+    const st = $('#ist');
+    try {
+      const r = await gasless(w, ADDR.pharaday, appI.encodeFunctionData('revokeInvite', [sid, i.addr]), (t) => status(st, t));
+      if (Number(BigInt(r.receipt.status)) !== 1) throw new Error('Failed on-chain ' + txLink(r.hash));
+      i.revoked = true; save(); pay();
+    } catch (e) { status(st, esc(e.message), 'bad'); }
+  }; });
+  $('#mk').onclick = async () => {
+    const st = $('#ist');
+    const fresh = Wallet.createRandom();
+    try {
+      const r = await gasless(w, ADDR.pharaday, appI.encodeFunctionData('addInvites', [sid, [fresh.address]]), (t) => status(st, t));
+      if (Number(BigInt(r.receipt.status)) !== 1) throw new Error('Failed on-chain ' + txLink(r.hash));
+      invites.push({ pk: fresh.privateKey, addr: fresh.address, addedBlock: Number(BigInt(r.receipt.blockNumber)), name: $('#nick').value.trim().slice(0, 40), madeAt: Date.now() });
+      save(); pay();
+    } catch (e) { status(st, esc(e.message), 'bad'); }
+  };
+
+  // people
+  document.querySelectorAll('[data-name]').forEach((inp) => { inp.onchange = () => { invites[inp.dataset.name].name = inp.value.trim().slice(0, 40); save(); }; });
+  document.querySelectorAll('[data-remove]').forEach((b) => { b.onclick = async () => {
+    const i = invites[b.dataset.remove];
+    if (b.dataset.armed !== '1') { b.dataset.armed = '1'; b.textContent = `tap again to remove ${i.name || short(i.member)}`; return; }
+    const st = $('#rst');
+    try {
+      const r = await gasless(w, ADDR.pharaday, appI.encodeFunctionData('removeMember', [sid, i.member]), (t) => status(st, t));
+      if (Number(BigInt(r.receipt.status)) !== 1) throw new Error('Failed on-chain ' + txLink(r.hash));
+      pay();
+    } catch (e) { status(st, esc(e.message), 'bad'); }
+  }; });
+
+  // payday
+  const total = () => {
+    const sum = [...document.querySelectorAll('[data-to]')].reduce((a, i) => a + toUsd(i.value || '0'), 0n);
+    const el = $('#ptotal');
+    if (el) el.innerHTML = sum > 0n ? `Total ${usd(sum)} tUSD${sum > bal ? ' · <span class="bad">more than you have</span>' : ''}` : '';
+  };
+  document.querySelectorAll('[data-to]').forEach((i) => { i.oninput = total; });
+  if ($('#fill')) $('#fill').onclick = () => { document.querySelectorAll('[data-to]').forEach((i) => { i.value = $('#same').value; }); total(); };
   $('#drip').onclick = async () => {
     const st = $('#dst');
     try {
@@ -262,24 +360,12 @@ async function pay() {
       setTimeout(pay, 1500);
     } catch (e) { status(st, esc(e.message), 'bad'); }
   };
-  $('#mk').onclick = async () => {
-    const st = $('#ist');
-    const n = Math.max(1, Math.min(20, Number($('#n').value) || 1));
-    const fresh = Array.from({ length: n }, () => Wallet.createRandom()).map((x) => ({ pk: x.privateKey, addr: x.address }));
-    try {
-      const r = await gasless(w, ADDR.pharaday, appI.encodeFunctionData('addInvites', [BigInt(spaceId), fresh.map((x) => x.addr)]), (t) => status(st, t));
-      if (Number(BigInt(r.receipt.status)) !== 1) throw new Error('Failed on-chain ' + txLink(r.hash));
-      const added = Number(BigInt(r.receipt.blockNumber));
-      store.set('invites:' + w.address, [...invites, ...fresh.map((x) => ({ ...x, addedBlock: added }))]);
-      pay();
-    } catch (e) { status(st, esc(e.message), 'bad'); }
-  };
   $('#payday').onsubmit = async (ev) => {
     ev.preventDefault();
     const st = $('#pst');
     const rows = [...document.querySelectorAll('[data-to]')].map((i) => [i.dataset.to, toUsd(i.value || '0')]).filter(([, v]) => v > 0n);
     try {
-      const r = await gasless(w, ADDR.pharaday, appI.encodeFunctionData('payday', [BigInt(spaceId), rows.map((x) => x[0]), rows.map((x) => x[1])]), (t) => status(st, t));
+      const r = await gasless(w, ADDR.pharaday, appI.encodeFunctionData('payday', [sid, rows.map((x) => x[0]), rows.map((x) => x[1])]), (t) => status(st, t));
       if (Number(BigInt(r.receipt.status)) !== 1) throw new Error('Failed on-chain ' + txLink(r.hash));
       status(st, `Paid ${rows.length} people and recharged everyone.`, 'good');
       $('#pout').innerHTML = receiptCard(r, 'Payday with zero gas');
@@ -287,10 +373,9 @@ async function pay() {
   };
 }
 
-async function spaceMembers(spaceId, payer, invites, inviteState) {
-  // Members = whoever used this payer's invite links (found on-chain), still in this space.
-  let changed = false;
-  if (invites.some((x, i) => !inviteState[i] && !x.member && x.addedBlock == null)) {
+/** Fill invite.member for links that were used (found on-chain). */
+async function resolveMembers(spaceId, invites, open) {
+  if (invites.some((x, i) => !open[i] && !x.member && !x.revoked && x.addedBlock == null)) {
     // old records without addedBlock: one chunked scan of Joined logs for this space
     const head = BigInt(await rpc('eth_blockNumber'));
     const sp = '0x' + spaceId.toString(16).padStart(64, '0');
@@ -298,18 +383,88 @@ async function spaceMembers(spaceId, payer, invites, inviteState) {
     for (const l of logs) {
       const e = appI.parseLog(l);
       const inv = invites.find((x) => x.addr.toLowerCase() === e.args.inviteKey.toLowerCase());
-      if (inv) { inv.member = getAddress(e.args.member); changed = true; }
+      if (inv) inv.member = getAddress(e.args.member);
     }
   }
   for (let i = 0; i < invites.length; i++) {
-    if (inviteState[i] || invites[i].member) continue;
+    if (open[i] || invites[i].member || invites[i].revoked) continue;
     const found = await findInviteUse(invites[i].addr, invites[i].addedBlock ?? ADDR.deployBlock).catch(() => null);
-    if (found) { invites[i].member = found.member; changed = true; }
+    if (found) invites[i].member = found.member;
   }
-  if (changed) store.set('invites:' + payer, invites);
-  const all = [...new Set(invites.map((x) => x.member).filter(Boolean))];
-  const still = await Promise.all(all.map((a) => readApp('members', [a]).then(([x]) => x === spaceId)));
-  return all.filter((_, i) => still[i]);
+}
+
+// ------------------------------------------------------------------ backup / restore
+function backupCard(role) {
+  return `<section class="card" id="backup">
+    <h3>Back up this account</h3>
+    <p class="muted">Your account lives only in this browser. Copy a backup code and keep it somewhere safe (notes app, email to yourself).
+    To use this account in another browser or phone: open <b>Restore</b> there, paste the code and type your PIN.</p>
+    <div class="row"><input id="bpin" type="password" inputmode="numeric" placeholder="Your PIN" autocomplete="off" style="max-width:10em">
+      <button id="bmake">Copy backup code</button><button class="link" id="bkey">show private key</button></div>
+    <div class="status" id="bst"></div>
+    <textarea id="bout" rows="3" readonly hidden></textarea>
+  </section>`;
+}
+function wireBackup(role) {
+  const st = $('#bst'), out = $('#bout');
+  $('#bmake').onclick = async () => {
+    try {
+      status(st, 'Making your backup code…');
+      const code = await makeBackup(role, $('#bpin').value, (p) => status(st, `Making your backup code… ${Math.round(p * 100)}%`));
+      out.hidden = false; out.value = code;
+      await navigator.clipboard.writeText(code).catch(() => {});
+      status(st, 'Copied. Paste it somewhere safe. It only works with your PIN, but keep it private anyway: a short PIN only slows a thief down.', 'good');
+    } catch { status(st, 'Wrong PIN.', 'bad'); }
+  };
+  $('#bkey').onclick = async () => {
+    const b = $('#bkey');
+    if (b.dataset.armed !== '1') {
+      b.dataset.armed = '1'; b.textContent = 'I understand, show it';
+      return status(st, '<b>Careful:</b> the private key IS your account. Anyone who sees it can take everything, no PIN needed. Never send it to anyone, including "support".', 'warn');
+    }
+    try {
+      const pk = await revealKey(role, $('#bpin').value);
+      out.hidden = false; out.value = pk;
+      status(st, 'This is your private key. You can import it into MetaMask, or paste it into Restore. Don\'t share it.', 'warn');
+    } catch { status(st, 'Wrong PIN.', 'bad'); }
+  };
+}
+
+function restorePage() {
+  render(`<form class="card" id="rs">
+    <h2>Restore an account</h2>
+    <p class="muted">Paste a <b>backup code</b> (starts with PHARADAY1.) or a <b>private key</b> (starts with 0x).</p>
+    <textarea id="code" rows="4" required placeholder="PHARADAY1.… or 0x…"></textarea>
+    <div id="rolebox" hidden><label>This account is a</label>
+      <select id="role"><option value="member">member (I get paid)</option><option value="payer">payer (I pay people)</option></select></div>
+    <input id="pin" type="password" inputmode="numeric" minlength="4" maxlength="8" placeholder="PIN" required autocomplete="off">
+    <p class="muted" id="pinhint">For a backup code: the PIN you had. For a private key: choose a new PIN.</p>
+    <button class="primary">Restore</button>
+    <div class="status" id="st"></div>
+  </form>`);
+  const isKey = () => /^0x[0-9a-fA-F]{64}$/.test($('#code').value.trim());
+  $('#code').oninput = () => { $('#rolebox').hidden = !isKey(); };
+  $('#rs').onsubmit = async (ev) => {
+    ev.preventDefault();
+    const st = $('#st');
+    const code = $('#code').value.trim();
+    const pin = $('#pin').value;
+    if (!/^[0-9]{4,8}$/.test(pin)) return status(st, 'The PIN is 4–8 digits.', 'bad');
+    try {
+      let role, address;
+      if (isKey()) { role = $('#role').value; address = new Wallet(code).address; } else ({ role, address } = readBackup(code));
+      const here = keyAddress(role);
+      if (here && here.toLowerCase() !== address.toLowerCase() && $('#rs').dataset.armed !== '1') {
+        $('#rs').dataset.armed = '1';
+        return status(st, `This browser already has a different ${role} account (${short(here)}). Restoring replaces it here: back that one up first if you need it. Press Restore again to continue.`, 'warn');
+      }
+      status(st, 'Restoring…');
+      if (isKey()) await importKey(role, code, pin);
+      else await restoreBackup(code, pin, (p) => status(st, `Unlocking… ${Math.round(p * 100)}%`));
+      status(st, `Restored ${short(address)}.`, 'good');
+      setTimeout(() => { location.hash = role === 'payer' ? '#/pay' : '#/wallet'; }, 800);
+    } catch (e) { status(st, esc(e.message || 'Could not restore.'), 'bad'); }
+  };
 }
 
 function createSpacePage(w) {
@@ -345,6 +500,7 @@ async function route() {
     if (parts[0] === 'rattle') return await rattlePage(render);
     if (parts[0] === 'people' && parts[1]) return await peoplePage(render, BigInt(parts[1]));
     if (parts[0] === 'feedback') return await feedback();
+    if (parts[0] === 'restore') return restorePage();
     return home();
   } catch (e) {
     render(`<div class="card bad"><h2>Something went wrong</h2><p>${esc(explain(e))}</p><button onclick="location.reload()">Try again</button></div>`);
