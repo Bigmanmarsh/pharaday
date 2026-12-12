@@ -23,5 +23,14 @@
     "tx": "0x59be41da809f2673929a4b1b1c692d1ceee64ffd4b21936f2da1024b664a9ac9",
     "block": 34487504
   },
-  "costWei": "3436595000000000"
+  "costWei": "3436595000000000",
+  "Feedback": {
+    "address": "0x2d4e1Efe38F0e0DE3977a745603051ba5d765589",
+    "tx": "0x561f9f0033f0097d9c10996fc6b5bdc3ab210e3f7dd92743fb51029d2c4a8cc4",
+    "block": 34495241,
+    "gasUsed": "408916",
+    "constructorArgs": [
+      "0x52B787f35Def4297538e63284Da50Ad93dA6D08d"
+    ]
+  }
 }

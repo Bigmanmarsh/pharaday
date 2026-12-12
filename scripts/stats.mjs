@@ -17,7 +17,10 @@ const app = new Interface([
   'event SendRefused(address indexed from, address indexed to, uint256 amount, uint8 reason)',
   'event Payday(uint256 indexed space, uint32 period, uint256 people, uint256 total)',
   'event Sponsored(address indexed member, uint64 nonce, bytes4 indexed fn, uint256 reservedWei)',
+  'event Transfer(address indexed from, address indexed to, uint256 value)',
+  'event Note(address indexed from, uint256 indexed space, uint8 role, uint8 rating, uint8 kind, string text)',
 ]);
+const WATCH = [dep.Pharaday.address, dep.TestDollar.address, ...(dep.Feedback ? [dep.Feedback.address] : [])];
 const SPONSORS = { [ATLANTIC.faucetSponsor.toLowerCase()]: 'FaucetSponsor', [ATLANTIC.targetedSponsor.toLowerCase()]: 'TargetedSponsor', [dep.Pharaday.address.toLowerCase()]: 'Pharaday Cage' };
 
 const db = existsSync(OUT) ? JSON.parse(readFileSync(OUT, 'utf8')) : { cursor: dep.Pharaday.block - 1, events: [], txs: {} };
@@ -26,20 +29,21 @@ const hex = (n) => '0x' + BigInt(n).toString(16);
 let scanned = 0;
 for (let a = BigInt(db.cursor) + 1n; a <= head; a += 900n) {
   const b = a + 899n < head ? a + 899n : head;
-  const logs = await rpc('eth_getLogs', [{ address: dep.Pharaday.address, fromBlock: hex(a), toBlock: hex(b) }]);
+  const logs = await rpc('eth_getLogs', [{ address: WATCH, fromBlock: hex(a), toBlock: hex(b) }]);
   for (const l of logs) {
     let e;
     try { e = app.parseLog(l); } catch { continue; }
     if (!e) continue;
-    const ev = { type: e.name, block: Number(BigInt(l.blockNumber)), tx: l.transactionHash };
+    const ev = { type: e.name, contract: l.address.toLowerCase(), block: Number(BigInt(l.blockNumber)), tx: l.transactionHash, logIndex: Number(BigInt(l.logIndex)) };
+    if (db.events.some((x) => x.tx === ev.tx && x.logIndex === ev.logIndex)) continue;
     for (const [k, v] of Object.entries(e.args.toObject())) ev[k] = typeof v === 'bigint' ? v.toString() : v;
     db.events.push(ev);
     if (!db.txs[l.transactionHash]) {
-      const [tx, rc] = [await rpc('eth_getTransactionByHash', [l.transactionHash]), await rpc('eth_getTransactionReceipt', [l.transactionHash])];
+      const [tx, rc, blk] = [await rpc('eth_getTransactionByHash', [l.transactionHash]), await rpc('eth_getTransactionReceipt', [l.transactionHash]), await rpc('eth_getBlockByNumber', [l.blockNumber, false])];
       db.txs[l.transactionHash] = {
         from: getAddress(tx.from), type: tx.type, payer: tx.payer ? getAddress(tx.payer) : null,
         sponsor: tx.payer ? SPONSORS[tx.payer.toLowerCase()] || 'other' : 'self-paid',
-        status: Number(BigInt(rc.status)), gasUsed: Number(BigInt(rc.gasUsed)), gasPrice: BigInt(rc.effectiveGasPrice ?? 0).toString(), block: ev.block,
+        status: Number(BigInt(rc.status)), gasUsed: Number(BigInt(rc.gasUsed)), gasPrice: BigInt(rc.effectiveGasPrice ?? 0).toString(), block: ev.block, time: Number(BigInt(blk.timestamp)),
       };
     }
   }
@@ -65,7 +69,7 @@ db.summary = {
   realPeopleWhoSentGasless: people.size,
   realSponsoredTxs: real.filter(([, t]) => t.payer).length,
   realSponsoredTxsSucceeded: real.filter(([, t]) => t.payer && t.status === 1).length,
-  realSpaces: count('SpaceCreated'), realJoins: count('Joined'), realSends: count('Sent'), realRefusedSends: count('SendRefused'), realPaydays: count('Payday'),
+  realSpaces: count('SpaceCreated'), realJoins: count('Joined'), realSends: count('Sent'), realRefusedSends: count('SendRefused'), realPaydays: count('Payday'), realFeedback: db.events.filter((e) => e.type === 'Note' && !isTeam(e.from)).length,
   realSponsoredBy: bySponsor,
   realGasSponsoredPros: Number(gasWei) / 1e18,
   realUserGasPaidPros: 0,

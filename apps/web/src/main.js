@@ -4,7 +4,8 @@ import {
   activate, inviteSignature, history, explain, findInviteUse, getLogsRange, rpc,
 } from './chain.js';
 import { hasKey, keyAddress, unlocked, createKey, unlock, store } from './keys.js';
-import { statsPage, rattlePage } from './pages.js';
+import { statsPage, rattlePage, peoplePage } from './pages.js';
+import { FEEDBACK, fbI, KINDS } from './data.js';
 
 const $ = (s, el = document) => el.querySelector(s);
 const app = $('#app');
@@ -231,6 +232,7 @@ async function pay() {
   <section class="card">
     <h2>Your space #${spaceId}</h2>
     ${s.seats === 0n ? `<p class="warn">Waiting for approval. Send your space number <b>#${spaceId}</b> to the Pharaday team.</p>` : `<p class="good">Approved for ${s.seats} people.</p>`}
+    <p><a class="button primary" href="#/people/${spaceId}">See my people: payments, gas covered, feedback</a></p>
     <div class="muted">${s.memberCount} members · ${s.sendsPerPeriod} free sends each per period · max ${usd(s.maxPerSend)} tUSD per send · period ${s.period} · payer ${addrLink(w.address)}</div>
   </section>
   <section class="card">
@@ -341,6 +343,8 @@ async function route() {
     if (parts[0] === 'pay') return await pay();
     if (parts[0] === 'stats') return await statsPage(render);
     if (parts[0] === 'rattle') return await rattlePage(render);
+    if (parts[0] === 'people' && parts[1]) return await peoplePage(render, BigInt(parts[1]));
+    if (parts[0] === 'feedback') return await feedback();
     return home();
   } catch (e) {
     render(`<div class="card bad"><h2>Something went wrong</h2><p>${esc(explain(e))}</p><button onclick="location.reload()">Try again</button></div>`);
@@ -348,3 +352,50 @@ async function route() {
 }
 window.addEventListener('hashchange', route);
 route();
+
+// ------------------------------------------------------------------ feedback (sent gasless, public on-chain)
+async function feedback() {
+  const roles = ['member', 'payer'].filter(hasKey);
+  if (!roles.length) {
+    return render(`<section class="card"><h2>Feedback</h2>
+      <p>Feedback is signed by your Pharaday account and sent with zero gas, so it can't be faked.
+      You need an invite link (or a payer account) first.</p>
+      <p>No account? Tell us on <a href="https://github.com/Bigmanmarsh/pharaday/issues/new" target="_blank" rel="noopener">GitHub</a>.</p>
+      <a class="button" href="#/stats">Read what others said</a></section>`);
+  }
+  const role = roles.length === 2 && location.hash.includes('payer') ? 'payer' : roles[0];
+  const w = await getWallet(role, { title: `Enter your ${role} PIN to sign your feedback` });
+  const mySpace = role === 'payer' ? store.get('space:' + w.address, null) : null;
+  render(`<form class="card" id="fb">
+    <h2>Tell us how it went</h2>
+    <p class="muted">As <b>${role}</b> ${short(w.address)}${roles.length === 2 ? ` · <a href="#/feedback${role === 'payer' ? '' : '/payer'}">switch to ${role === 'payer' ? 'member' : 'payer'}</a>` : ''}.
+    Sent with zero gas. <b>It is public forever on the chain</b>: don't write your name, phone or bank details.</p>
+    <label>How was it?</label>
+    <div class="row" id="rate">${[1, 2, 3, 4, 5].map((n) => `<label class="star"><input type="radio" name="r" value="${n}" ${n === 5 ? 'checked' : ''}> ${n}★</label>`).join('')}</div>
+    <label>What kind of note?</label>
+    <select id="kind">${KINDS.map((k, i) => `<option value="${i}">${k}</option>`).join('')}</select>
+    <p class="muted" id="hint"></p>
+    <textarea id="text" maxlength="500" rows="5" required placeholder="Write here…"></textarea>
+    <div class="muted"><span id="count">0</span>/500</div>
+    <button class="primary">Send feedback with zero gas</button>
+    <div class="status" id="st"></div><div id="out"></div>
+  </form>`);
+  const hints = ['What went wrong? Which step, what did you see?', 'What should we add or change?', 'What did you like?',
+    'What would you need before using this with real money? (e.g. cash-out to bank, more free sends, phone app, a payer you trust)'];
+  const setHint = () => { $('#hint').textContent = hints[Number($('#kind').value)]; };
+  $('#kind').onchange = setHint; setHint();
+  $('#text').oninput = () => { $('#count').textContent = new TextEncoder().encode($('#text').value).length; };
+  $('#fb').onsubmit = async (ev) => {
+    ev.preventDefault();
+    const st = $('#st');
+    const text = $('#text').value.trim();
+    if (!text || new TextEncoder().encode(text).length > 500) return status(st, 'Write 1–500 characters.', 'bad');
+    const rating = Number(document.querySelector('input[name=r]:checked').value);
+    try {
+      const r = await gasless(w, FEEDBACK, fbI.encodeFunctionData('leave', [rating, Number($('#kind').value), text, BigInt(mySpace || 0)]), (t) => status(st, t));
+      if (Number(BigInt(r.receipt.status)) !== 1) throw new Error('Failed on-chain ' + txLink(r.hash));
+      status(st, 'Thank you! It is on the public feedback list now.', 'good');
+      $('#out').innerHTML = receiptCard(r, 'Feedback sent with zero gas') + '<a class="button" href="#/stats">See all feedback</a>';
+    } catch (e) { status(st, esc(e.message), 'bad'); }
+  };
+}

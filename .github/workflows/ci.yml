@@ -1,6 +1,7 @@
 name: ci
 on:
   push:
+    paths-ignore: ['evidence/stats.json']
   pull_request:
 jobs:
   test:

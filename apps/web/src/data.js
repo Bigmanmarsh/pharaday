@@ -1,0 +1,130 @@
+// Everything that happened in Pharaday, from the chain.
+// Starts from evidence/stats.json (rebuilt hourly by GitHub Actions from the same logs),
+// then reads only the newest blocks live, so the page is up to date without a long scan.
+import { Interface, getAddress } from 'ethers';
+import { ATLANTIC } from '@pharaday/sdk';
+import { ADDR, rpc } from './chain.js';
+
+export const FEEDBACK = '0x2d4e1Efe38F0e0DE3977a745603051ba5d765589';
+export const STATS_URL = 'https://raw.githubusercontent.com/Bigmanmarsh/pharaday/main/evidence/stats.json';
+export const KINDS = ['Problem', 'Idea', 'Praise', 'What I need to use it for real'];
+export const ROLES = ['visitor', 'member', 'payer'];
+
+export const fbI = new Interface([
+  'function leave(uint8 rating, uint8 kind, string text, uint256 payerOfSpace)',
+  'event Note(address indexed from, uint256 indexed space, uint8 role, uint8 rating, uint8 kind, string text)',
+]);
+const all = new Interface([
+  'event SpaceCreated(uint256 indexed space, address indexed admin)',
+  'event Joined(uint256 indexed space, address indexed member, address inviteKey)',
+  'event Sent(address indexed from, address indexed to, uint256 amount, uint32 sendsLeft)',
+  'event SendRefused(address indexed from, address indexed to, uint256 amount, uint8 reason)',
+  'event Payday(uint256 indexed space, uint32 period, uint256 people, uint256 total)',
+  'event Transfer(address indexed from, address indexed to, uint256 value)',
+  'event Note(address indexed from, uint256 indexed space, uint8 role, uint8 rating, uint8 kind, string text)',
+]);
+const SPONSORS = { [ATLANTIC.faucetSponsor.toLowerCase()]: 'FaucetSponsor', [ATLANTIC.targetedSponsor.toLowerCase()]: 'TargetedSponsor', [ADDR.pharaday.toLowerCase()]: 'Pharaday Cage' };
+const hex = (n) => '0x' + BigInt(n).toString(16);
+const MAX_LIVE_CHUNKS = 25; // ~22,000 blocks; the hourly job keeps the gap far smaller
+
+/**
+ * Load all events. wantTx(ev) says which transactions need gas details (each costs 3 reads).
+ * Returns { events, txs, upTo, stale }.
+ */
+export async function loadChain({ wantTx = () => true, onStep = () => {} } = {}) {
+  onStep('Reading the saved record…');
+  let db = { cursor: ADDR.deployBlock - 1, events: [], txs: {} };
+  try {
+    const r = await fetch(`${STATS_URL}?t=${Math.floor(Date.now() / 60000)}`);
+    if (r.ok) db = await r.json();
+  } catch { /* start from scratch */ }
+  const head = BigInt(await rpc('eth_blockNumber'));
+  let from = BigInt(db.cursor) + 1n;
+  let stale = false;
+  if (head - from > BigInt(MAX_LIVE_CHUNKS * 900)) { stale = true; from = head - BigInt(MAX_LIVE_CHUNKS * 900); }
+  const fresh = [];
+  for (let a = from; a <= head; a += 900n) {
+    const b = a + 899n < head ? a + 899n : head;
+    onStep(`Reading new blocks… ${Math.min(100, Math.round(Number(a - from) / Math.max(1, Number(head - from)) * 100))}%`);
+    const logs = await rpc('eth_getLogs', [{ address: [ADDR.pharaday, ADDR.dollar, FEEDBACK], fromBlock: hex(a), toBlock: hex(b) }]);
+    for (const l of logs) {
+      let e;
+      try { e = all.parseLog(l); } catch { continue; }
+      if (!e) continue;
+      const ev = { type: e.name, contract: l.address.toLowerCase(), block: Number(BigInt(l.blockNumber)), tx: l.transactionHash, logIndex: Number(BigInt(l.logIndex)) };
+      for (const [k, v] of Object.entries(e.args.toObject())) ev[k] = typeof v === 'bigint' ? v.toString() : v;
+      fresh.push(ev);
+    }
+  }
+  const events = [...db.events, ...fresh];
+  const txs = { ...db.txs };
+  for (const ev of fresh) {
+    if (txs[ev.tx] || !wantTx(ev)) continue;
+    onStep('Reading gas details…');
+    const [tx, rc] = [await rpc('eth_getTransactionByHash', [ev.tx]), await rpc('eth_getTransactionReceipt', [ev.tx])];
+    const blk = await rpc('eth_getBlockByNumber', [rc.blockNumber, false]);
+    txs[ev.tx] = {
+      from: getAddress(tx.from), type: tx.type, payer: tx.payer ? getAddress(tx.payer) : null,
+      sponsor: tx.payer ? SPONSORS[tx.payer.toLowerCase()] || 'other' : 'self-paid',
+      status: Number(BigInt(rc.status)), gasUsed: Number(BigInt(rc.gasUsed)), gasPrice: BigInt(rc.effectiveGasPrice ?? 0).toString(),
+      block: ev.block, time: Number(BigInt(blk.timestamp)),
+    };
+  }
+  return { events, txs, upTo: Number(head), stale };
+}
+
+/** Everything a payer wants to know about the people in one space. */
+export function spaceReport({ events, txs }, spaceId) {
+  const sid = String(spaceId);
+  const created = events.find((e) => e.type === 'SpaceCreated' && String(e.space) === sid);
+  const admin = created?.admin?.toLowerCase();
+  const people = new Map();
+  const person = (a) => {
+    const k = a.toLowerCase();
+    if (!people.has(k)) people.set(k, { address: getAddress(a), joinedTx: null, received: 0n, paydays: 0, sentCount: 0, sentTotal: 0n, refused: 0, txs: 0, gaslessTxs: 0, selfPaidTxs: 0, gasWei: 0n, sponsors: {}, lastTime: 0 });
+    return people.get(k);
+  };
+  for (const e of events) if (e.type === 'Joined' && String(e.space) === sid) person(e.member).joinedTx = e.tx;
+  const isMine = (a) => a && people.has(a.toLowerCase());
+  const paydays = [];
+  for (const e of events) {
+    if (e.type === 'Transfer' && e.from?.toLowerCase() === admin && isMine(e.to)) {
+      const p = person(e.to); p.received += BigInt(e.value); p.paydays++;
+    } else if (e.type === 'Sent' && isMine(e.from)) {
+      const p = person(e.from); p.sentCount++; p.sentTotal += BigInt(e.amount);
+    } else if (e.type === 'SendRefused' && isMine(e.from)) {
+      person(e.from).refused++;
+    } else if (e.type === 'Payday' && String(e.space) === sid) {
+      paydays.push({ tx: e.tx, people: Number(e.people), total: BigInt(e.total), time: txs[e.tx]?.time });
+    }
+  }
+  const seen = new Set();
+  for (const [h, t] of Object.entries(txs)) {
+    if (seen.has(h) || !isMine(t.from)) continue;
+    seen.add(h);
+    const p = person(t.from);
+    p.txs++;
+    if (t.payer) { p.gaslessTxs++; p.sponsors[t.sponsor] = (p.sponsors[t.sponsor] || 0) + 1; p.gasWei += BigInt(t.gasUsed) * BigInt(t.gasPrice); } else p.selfPaidTxs++;
+    p.lastTime = Math.max(p.lastTime, t.time || 0);
+    if (p.joinedTx === h) p.joinedTime = t.time;
+  }
+  const list = [...people.values()];
+  const sum = (f) => list.reduce((a, p) => a + f(p), 0n);
+  const notes = events.filter((e) => e.type === 'Note' && String(e.space) === sid);
+  return {
+    admin: created?.admin, people: list, paydays,
+    totals: {
+      people: list.length,
+      paidOut: sum((p) => p.received),
+      sentOn: sum((p) => p.sentTotal),
+      sends: list.reduce((a, p) => a + p.sentCount, 0),
+      gaslessTxs: list.reduce((a, p) => a + p.gaslessTxs, 0),
+      selfPaidTxs: list.reduce((a, p) => a + p.selfPaidTxs, 0),
+      gasWei: sum((p) => p.gasWei),
+      active: list.filter((p) => p.sentCount > 0).length,
+    },
+    notes,
+  };
+}
+
+export const allNotes = ({ events }) => events.filter((e) => e.type === 'Note').sort((a, b) => b.block - a.block);

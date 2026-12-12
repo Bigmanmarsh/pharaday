@@ -1,4 +1,4 @@
-// Verify TestDollar + Pharaday source on the Atlantic explorer (pharosscan, run by SocialScan;
+// Verify TestDollar, Pharaday and Feedback source on the Atlantic explorer (pharosscan, run by SocialScan;
 // Etherscan-style API). Standard JSON input comes from forge, so it matches the build exactly.
 // API endpoint learned from hackid02/pharos-lanes scripts/verify-explorer.cjs (credit).
 import { execSync } from 'node:child_process';
@@ -12,6 +12,7 @@ const forge = process.env.FORGE || `${process.env.USERPROFILE}/.foundry/bin/forg
 const targets = [
   { name: 'TestDollar', address: dep.TestDollar.address, args: '' },
   { name: 'Pharaday', address: dep.Pharaday.address, args: AbiCoder.defaultAbiCoder().encode(['address', 'address'], dep.Pharaday.constructorArgs).slice(2) },
+  ...(dep.Feedback ? [{ name: 'Feedback', address: dep.Feedback.address, args: AbiCoder.defaultAbiCoder().encode(['address'], dep.Feedback.constructorArgs).slice(2) }] : []),
 ];
 for (const t of targets.filter((x) => !process.argv[2] || x.name === process.argv[2])) {
   const input = execSync(`"${forge}" verify-contract ${t.address} src/${t.name}.sol:${t.name} --show-standard-json-input`, { cwd: new URL('../contracts/', import.meta.url), encoding: 'utf8' });
