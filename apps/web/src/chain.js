@@ -111,7 +111,18 @@ export function explain(err) {
  * then FaucetSponsor (a small daily allowance per person). Never sends a call that would be refused.
  * onStep(text) reports progress for the screen.
  */
-export async function gasless(wallet, to, data, onStep = () => {}) {
+const queues = new Map();
+export function gasless(wallet, to, data, onStep = () => {}) {
+  const key = wallet.address.toLowerCase();
+  const prev = queues.get(key) || Promise.resolve();
+  if (queues.has(key)) onStep('Waiting for your previous transaction…');
+  const run = prev.catch(() => {}).then(() => gaslessNow(wallet, to, data, onStep));
+  const tail = run.catch(() => {});
+  queues.set(key, tail);
+  tail.then(() => { if (queues.get(key) === tail) queues.delete(key); });
+  return run;
+}
+async function gaslessNow(wallet, to, data, onStep) {
   onStep('Checking the call…');
   // Estimate with a sponsor attached so willPay is counted; a revert here = the app would refuse.
   let gas;
@@ -176,20 +187,4 @@ export async function activate(body) {
 export async function inviteSignature(invitePk, member) {
   const [digest] = await readApp('joinDigest', [member]);
   return new Wallet(invitePk).signMessage(getBytes(digest));
-}
-
-/** tUSD moves for one address over the last ~9,000 blocks (payday money and sends), newest first. */
-export async function history(address) {
-  const head = BigInt(await rpc('eth_blockNumber'));
-  const from = head > 9_000n ? head - 9_000n : 0n;
-  const start = from > BigInt(ADDR.deployBlock) ? from : BigInt(ADDR.deployBlock);
-  const pad = '0x' + address.slice(2).toLowerCase().padStart(64, '0');
-  const transfer = usdI.getEvent('Transfer').topicHash;
-  const q = (topics) => getLogsRange({ address: ADDR.dollar, topics }, start, head).catch(() => []);
-  const out = await q([transfer, pad]);
-  const inn = await q([transfer, null, pad]);
-  return [...out, ...inn]
-    .map((l) => ({ l, e: usdI.parseLog(l) }))
-    .map(({ l, e }) => ({ hash: l.transactionHash, block: Number(BigInt(l.blockNumber)), from: getAddress(e.args.from), to: getAddress(e.args.to), amount: e.args.value }))
-    .sort((a, b) => b.block - a.block);
 }

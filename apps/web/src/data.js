@@ -25,7 +25,9 @@ const all = new Interface([
 ]);
 const SPONSORS = { [ATLANTIC.faucetSponsor.toLowerCase()]: 'FaucetSponsor', [ATLANTIC.targetedSponsor.toLowerCase()]: 'TargetedSponsor', [ADDR.pharaday.toLowerCase()]: 'Pharaday Cage' };
 const hex = (n) => '0x' + BigInt(n).toString(16);
-const MAX_LIVE_CHUNKS = 25; // ~22,000 blocks; the hourly job keeps the gap far smaller
+// ~225,000 blocks (~2.8 days). The hourly job keeps the gap small, but if it lags we still read
+// every missing block (batched, ~13 round trips at the limit) rather than skip some.
+const MAX_LIVE_CHUNKS = 250;
 
 /**
  * Load all events. wantTx(ev) says which transactions need gas details (each costs 3 reads).
@@ -76,6 +78,18 @@ export async function loadChain({ wantTx = () => true, onStep = () => {} } = {})
     };
   }
   return { events, txs, upTo: Number(head), stale };
+}
+
+/** Every tUSD move to or from one address since Pharaday was deployed, newest first. */
+export async function tusdHistory(address) {
+  const a = address.toLowerCase();
+  const data = await loadChain({ wantTx: () => false });
+  const seen = new Set();
+  return data.events
+    .filter((e) => e.type === 'Transfer' && e.contract === ADDR.dollar.toLowerCase() && (e.from.toLowerCase() === a || e.to.toLowerCase() === a))
+    .filter((e) => { const k = e.tx + ':' + e.logIndex; if (seen.has(k)) return false; seen.add(k); return true; })
+    .map((e) => ({ hash: e.tx, block: e.block, from: getAddress(e.from), to: getAddress(e.to), amount: BigInt(e.value) }))
+    .sort((x, y) => y.block - x.block);
 }
 
 /** Everything a payer wants to know about the people in one space. */

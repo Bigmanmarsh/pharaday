@@ -1,11 +1,11 @@
 import { Wallet, getAddress, isAddress } from 'ethers';
 import {
   ADDR, EXPLORER, appI, usdI, REASONS, usd, toUsd, readApp, usdBalance, isActivated, gasless, parseLogs,
-  activate, inviteSignature, history, explain, findInviteUse, getLogsRange, rpc,
+  activate, inviteSignature, explain, findInviteUse, getLogsRange, rpc,
 } from './chain.js';
 import { hasKey, keyAddress, unlocked, createKey, unlock, store, makeBackup, readBackup, restoreBackup, revealKey, importKey } from './keys.js';
 import { statsPage, rattlePage, peoplePage } from './pages.js';
-import { FEEDBACK, fbI, KINDS } from './data.js';
+import { FEEDBACK, fbI, KINDS, tusdHistory } from './data.js';
 
 const $ = (s, el = document) => el.querySelector(s);
 const app = $('#app');
@@ -128,7 +128,7 @@ async function join(spaceId, invitePk) {
     <button class="primary" id="go" ${s.seats === 0n ? 'disabled' : ''}>Accept and set a PIN</button>
   </div>`);
   $('#go').onclick = async () => {
-    const w = await getWallet('member', { create: true, title: 'Set a PIN for your wallet' });
+    const w = await getWallet('member', { create: true, title: hasKey('member') ? 'Enter the PIN of the wallet on this device' : 'Set a PIN for your wallet' });
     render(`<div class="card"><h2>Setting up your wallet</h2><p class="muted">${short(w.address)}</p><div class="status" id="st"></div><div id="out"></div></div>`);
     const st = $('#st');
     try {
@@ -173,6 +173,7 @@ async function wallet() {
     <input id="to" placeholder="To (0x… address)" required autocomplete="off">
     <input id="amt" type="number" min="0.01" step="0.01" placeholder="Amount (max ${usd(s.maxPerSend)})" required>
     <button class="primary" type="submit" ${sendsLeft === 0n ? 'disabled' : ''}>Send with zero gas</button>
+    ${sendsLeft === 0n ? '<p class="warn">No free sends left this period. They come back on the next payday.</p>' : ''}
     <div class="status" id="st"></div><div id="out"></div>
   </form>
   <section class="card"><h3>History</h3><div id="hist" class="muted">Loading…</div></section>
@@ -184,7 +185,11 @@ async function wallet() {
     const st = $('#st');
     const to = $('#to').value.trim();
     if (!isAddress(to)) return status(st, 'That is not a valid address.', 'bad');
-    const amount = toUsd($('#amt').value);
+    if ([ADDR.pharaday, ADDR.dollar, FEEDBACK].some((x) => x.toLowerCase() === to.toLowerCase())) return status(st, 'That is a Pharaday contract, not a person. Money sent there would be stuck.', 'bad');
+    if (to.toLowerCase() === w.address.toLowerCase()) return status(st, 'That is your own address.', 'bad');
+    let amount;
+    try { amount = toUsd($('#amt').value); } catch { return status(st, 'Use a plain amount like 25 or 12.50.', 'bad'); }
+    if (amount <= 0n) return status(st, 'Enter an amount above 0.', 'bad');
     if (amount > bal) return status(st, 'You don\'t have that much tUSD.', 'bad');
     if (amount > s.maxPerSend) return status(st, `The limit per send is ${usd(s.maxPerSend)} tUSD.`, 'bad');
     const btn = $('#send button');
@@ -203,7 +208,7 @@ async function wallet() {
     }
     busy(btn, false);
   };
-  history(w.address).then((h) => {
+  tusdHistory(w.address).then((h) => {
     $('#hist').innerHTML = h.length ? h.slice(0, 30).map((x) => `<div class="hrow">${x.from === w.address ? '↑ sent' : x.from === s.admin ? '↓ payday' : '↓ got'} <b>${usd(x.amount)} tUSD</b> ${x.from === w.address ? 'to ' + short(x.to) : 'from ' + short(x.from)} · ${txLink(x.hash, 'tx')}</div>`).join('') : 'Nothing yet. Payday money and sends show up here.';
   }).catch(() => { $('#hist').textContent = 'Could not load history right now.'; });
 }
@@ -224,17 +229,26 @@ async function pay() {
         status(st, 'Activating your account on Pharos (about 20 seconds)…');
         await activate({ address: w.address, kind: 'payer', code: $('#code').value.trim() });
         if (await waitActivated(w.address, st)) pay();
+        else status(st, 'Activation is taking long. Reload this page in a minute.', 'bad');
       } catch (e) { status(st, esc(e.message), 'bad'); }
     };
     return;
   }
   store.set('activated:' + w.address, true);
-  const spaceId = store.get('space:' + w.address, null);
-  if (!spaceId) return createSpacePage(w);
+  let spaceId = store.get('space:' + w.address, null);
+  if (!spaceId) {
+    spaceId = await findMySpace(w.address);
+    if (spaceId) store.set('space:' + w.address, spaceId);
+    else return createSpacePage(w);
+  }
   const sid = BigInt(spaceId);
   const KEY = 'invites:' + w.address;
   const invites = store.get(KEY, []);
-  const save = () => store.set(KEY, invites);
+  const save = () => {
+    const saved = store.get(KEY, []);
+    for (const s of saved) if (!invites.some((i) => i.addr === s.addr)) invites.push(s);
+    store.set(KEY, invites);
+  };
   // All reads at once: the SDK sends them as one batch (one round trip).
   // open = this link can still be used (on-chain inviteSpace still points at our space)
   const isIn = (a) => readApp('members', [a]).then(([x]) => x === sid).catch(() => true);
@@ -330,13 +344,15 @@ async function pay() {
   }; });
   $('#mk').onclick = async () => {
     const st = $('#ist');
+    if ($('#mk').disabled) return;
+    busy($('#mk'), true);
     const fresh = Wallet.createRandom();
     try {
       const r = await gasless(w, ADDR.pharaday, appI.encodeFunctionData('addInvites', [sid, [fresh.address]]), (t) => status(st, t));
       if (Number(BigInt(r.receipt.status)) !== 1) throw new Error('Failed on-chain ' + txLink(r.hash));
       invites.push({ pk: fresh.privateKey, addr: fresh.address, addedBlock: Number(BigInt(r.receipt.blockNumber)), name: $('#nick').value.trim().slice(0, 40), madeAt: Date.now() });
       save(); pay();
-    } catch (e) { status(st, esc(e.message), 'bad'); }
+    } catch (e) { status(st, esc(e.message), 'bad'); busy($('#mk'), false); }
   };
 
   // people
@@ -354,7 +370,8 @@ async function pay() {
 
   // payday
   const total = () => {
-    const sum = [...document.querySelectorAll('[data-to]')].reduce((a, i) => a + toUsd(i.value || '0'), 0n);
+    let sum = 0n;
+    try { sum = [...document.querySelectorAll('[data-to]')].reduce((a, i) => a + toUsd(i.value || '0'), 0n); } catch { /* bad number: form check catches it */ }
     const el = $('#ptotal');
     if (el) el.innerHTML = sum > 0n ? `Total ${usd(sum)} tUSD${sum > bal ? ' · <span class="bad">more than you have</span>' : ''}` : '';
   };
@@ -362,23 +379,38 @@ async function pay() {
   if ($('#fill')) $('#fill').onclick = () => { document.querySelectorAll('[data-to]').forEach((i) => { i.value = $('#same').value; }); total(); };
   $('#drip').onclick = async () => {
     const st = $('#dst');
+    busy($('#drip'), true);
     try {
       const r = await gasless(w, ADDR.dollar, usdI.encodeFunctionData('drip'), (t) => status(st, t));
       status(st, 'Done. ' + txLink(r.hash), 'good');
       setTimeout(pay, 1500);
-    } catch (e) { status(st, esc(e.message), 'bad'); }
+    } catch (e) { status(st, esc(e.message), 'bad'); busy($('#drip'), false); }
   };
   $('#payday').onsubmit = async (ev) => {
     ev.preventDefault();
     const st = $('#pst');
-    const rows = [...document.querySelectorAll('[data-to]')].map((i) => [i.dataset.to, toUsd(i.value || '0')]).filter(([, v]) => v > 0n);
+    const pbtn = $('#payday button.primary');
+    busy(pbtn, true);
+    let rows;
+    try { rows = [...document.querySelectorAll('[data-to]')].map((i) => [i.dataset.to, toUsd(i.value || '0')]).filter(([, v]) => v > 0n); }
+    catch { busy(pbtn, false); return status(st, 'Use plain amounts like 25 or 12.50.', 'bad'); }
     try {
       const r = await gasless(w, ADDR.pharaday, appI.encodeFunctionData('payday', [sid, rows.map((x) => x[0]), rows.map((x) => x[1])]), (t) => status(st, t));
       if (Number(BigInt(r.receipt.status)) !== 1) throw new Error('Failed on-chain ' + txLink(r.hash));
       status(st, `Paid ${rows.length} people and recharged everyone.`, 'good');
       $('#pout').innerHTML = receiptCard(r, 'Payday with zero gas');
     } catch (e) { status(st, esc(e.message), 'bad'); }
+    busy(pbtn, false);
   };
+}
+
+/** The newest space this address is the payer of, read from the contract (spaces are few). */
+async function findMySpace(address) {
+  const [n] = await readApp('spaceCount', []);
+  const ids = Array.from({ length: Number(n) }, (_, i) => BigInt(i + 1));
+  const all = await Promise.all(ids.map((id) => readApp('spaces', [id])));
+  for (let i = all.length - 1; i >= 0; i--) if (all[i].admin.toLowerCase() === address.toLowerCase()) return String(ids[i]);
+  return null;
 }
 
 /** Fill invite.member for links that were used (found on-chain). */
@@ -487,6 +519,8 @@ function createSpacePage(w) {
   $('#cs').onsubmit = async (ev) => {
     ev.preventDefault();
     const st = $('#st');
+    const btn = $('#cs button');
+    busy(btn, true);
     try {
       const data = appI.encodeFunctionData('createSpace', [Number($('#sends').value), toUsd($('#max').value), 2_000_000_000_000_000n]);
       const r = await gasless(w, ADDR.pharaday, data, (t) => status(st, t));
@@ -494,7 +528,7 @@ function createSpacePage(w) {
       if (!ev2) throw new Error('No space was created. ' + txLink(r.hash));
       store.set('space:' + w.address, String(ev2.args.space));
       pay();
-    } catch (e) { status(st, esc(e.message), 'bad'); }
+    } catch (e) { status(st, esc(e.message), 'bad'); busy(btn, false); }
   };
 }
 
@@ -556,11 +590,13 @@ async function feedback() {
     const text = $('#text').value.trim();
     if (!text || new TextEncoder().encode(text).length > 500) return status(st, 'Write 1–500 characters.', 'bad');
     const rating = Number(document.querySelector('input[name=r]:checked').value);
+    const btn = $('#fb button.primary');
+    busy(btn, true);
     try {
       const r = await gasless(w, FEEDBACK, fbI.encodeFunctionData('leave', [rating, Number($('#kind').value), text, BigInt(mySpace || 0)]), (t) => status(st, t));
       if (Number(BigInt(r.receipt.status)) !== 1) throw new Error('Failed on-chain ' + txLink(r.hash));
       status(st, 'Thank you! It is on the public feedback list now.', 'good');
       $('#out').innerHTML = receiptCard(r, 'Feedback sent with zero gas') + '<a class="button" href="#/stats">See all feedback</a>';
-    } catch (e) { status(st, esc(e.message), 'bad'); }
+    } catch (e) { status(st, esc(e.message), 'bad'); busy(btn, false); }
   };
 }

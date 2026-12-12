@@ -21,17 +21,29 @@ function activatorKey() {
 }
 
 const recent = new Map(); // per-instance memory: one activation per invite key per instance
+// Best effort (memory resets when the instance restarts): per IP, at most 5 wrong payer codes and
+// 10 activations every 10 minutes, so a bot can't guess the code or drain the activator quickly.
+const hits = new Map();
+function tooMany(ip, kind, max) {
+  const k = ip + '|' + kind, now = Date.now();
+  const list = (hits.get(k) || []).filter((t) => now - t < 600_000);
+  hits.set(k, list);
+  return list.length >= max;
+}
+const hit = (ip, kind) => hits.get(ip + '|' + kind).push(Date.now());
 
 export default async function handler(req, res) {
   if (req.method !== 'POST') return res.status(405).json({ error: 'POST only' });
   const { address, kind, inviteSig, code } = req.body || {};
   if (!isAddress(address)) return res.status(400).json({ error: 'bad address' });
   const who = getAddress(address);
+  const ip = String(req.headers['x-forwarded-for'] || req.socket?.remoteAddress || '?').split(',')[0].trim();
+  if (tooMany(ip, 'bad-code', 5) || tooMany(ip, 'activate', 10)) return res.status(429).json({ error: 'too many tries, wait 10 minutes' });
   const provider = new JsonRpcProvider(RPC, 688689, { staticNetwork: true, batchMaxCount: 1 });
   try {
     if (kind === 'payer') {
       if (!process.env.PAYER_CODE && !existsSync('C:/hack10/.secrets')) return res.status(403).json({ error: 'payer activation is closed' });
-      if (process.env.PAYER_CODE && code !== process.env.PAYER_CODE) return res.status(403).json({ error: 'wrong payer code' });
+      if (process.env.PAYER_CODE && code !== process.env.PAYER_CODE) { hit(ip, 'bad-code'); return res.status(403).json({ error: 'wrong payer code' }); }
     } else if (kind === 'member') {
       if (!isHexString(inviteSig) || inviteSig.length !== 132) return res.status(400).json({ error: 'bad invite signature' });
       const ctx = { chainId: 688689n, sender: who, nonce: 0n, gasLimit: 150000n, maxFeePerGas: 1n, effectivePriorityFeePerGas: 0n,
@@ -53,6 +65,7 @@ export default async function handler(req, res) {
     const bal = await provider.getBalance(who);
     if (exists || bal > 0n) return res.json({ ok: true, already: true });
 
+    hit(ip, 'activate');
     const w = new Wallet(activatorKey(), provider);
     const tx = await w.sendTransaction({ to: who, value: 1n, gasLimit: 21000n, maxFeePerGas: 2_000_000_000n, maxPriorityFeePerGas: 0n });
     const rc = await provider.waitForTransaction(tx.hash, 1, 25_000).catch(() => null);
