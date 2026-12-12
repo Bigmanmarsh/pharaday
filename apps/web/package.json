@@ -1,0 +1,16 @@
+{
+  "name": "pharaday-web",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "node build.mjs",
+    "dev": "node build.mjs --serve"
+  },
+  "dependencies": {
+    "@pharaday/sdk": "*",
+    "ethers": "6.17.0"
+  },
+  "devDependencies": {
+    "esbuild": "^0.25.0"
+  }
+}

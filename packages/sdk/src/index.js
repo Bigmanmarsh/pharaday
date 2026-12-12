@@ -149,7 +149,10 @@ export async function previewWillPay(rpc, tx, sender) {
   const data = willPayIface.encodeFunctionData('willPay', [paymentContext(tx, sender)]);
   try {
     const gasPrice = await effectiveGasPrice(rpc, tx);
-    const ret = await rpc('eth_call', [{ from: sender, to: tx.payer, data, gas: hx(5_000_000), gasPrice: hx(gasPrice) }, 'latest']);
+    // A priced eth_call needs the sender to afford gas x gasPrice, or the node answers only
+    // "Generic execution failure". New users hold 1 wei, so we override their balance for the call.
+    const override = { [sender]: { balance: hx(10n ** 21n) } };
+    const ret = await rpc('eth_call', [{ from: sender, to: tx.payer, data, gas: hx(1_000_000), gasPrice: hx(gasPrice) }, 'latest', override]);
     const ok = ret && ret.length === 66 && BigInt(ret) === 1n;
     return { willPay: ok, raw: ret };
   } catch (e) {

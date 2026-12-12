@@ -62,3 +62,12 @@ request got **HTTP 403 Forbidden (HTML page, not JSON)** three times, with and w
 constructor-args field, while a re-send for Pharaday from the same machine was answered normally.
 Same compiler, same settings; Pharaday's upload even contains TestDollar.sol. Cause unknown (a WAF rule?).
 Repro: `node scripts/verify.mjs TestDollar`. Workaround: the explorer's web form.
+
+## 6. A priced `eth_call` from a 1-wei user fails with "Generic execution failure" — app-relevant
+Follow-up to #3: to preview honestly you must pass `gasPrice`. But then the node requires the caller
+to afford `gas × gasPrice`; a freshly activated user (1 wei) gets only `Generic execution failure`,
+with no reason. Fixes that work on Atlantic: a state override giving the sender a balance for the
+call (3rd `eth_call` param), or adding `payer` + `payerData` to the call object. The SDK uses the
+override. Same session: FaucetSponsor's `willPay` approves calls whose target is any contract (our
+Pharaday), so apps can run on it before an allowlist lands; TargetedSponsor declines Pharaday (not
+allowlisted yet), as expected.

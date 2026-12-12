@@ -7,3 +7,6 @@ contracts/out/
 contracts/cache/
 contracts/broadcast/
 .vercel/
+apps/web/dist/
+.claude/
+apps/web/.claude/
