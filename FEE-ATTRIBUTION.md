@@ -37,4 +37,4 @@ Verdicts: `SPONSORED_SUCCESS` sponsor paid and it worked · `SPONSOR_DECLINED_SE
 | 34578458 | payday | `0x902424…` | team | none (normal tx) | 1 | 0.000074123 | -74123000000000 | SELF_PAID_SUCCESS | [tx](https://atlantic.pharosscan.xyz/tx/0x6c77b3526e5141f126eef686a390d027dcdb66ca2afa637a37cb88f865787617) |
 | 34578469 | send tUSD | `0x6c4c5b…` | team | Pharaday gas pool | 1 | 0.000070167 | 0 | SPONSORED_SUCCESS | [tx](https://atlantic.pharosscan.xyz/tx/0x64215bcf39ff959c8da24a97f6f840d7d17795b3fca5b890e6492c45f2768a12) |
 
-Up to block 34578518 of the hourly record. "team" = in [evidence/team.json](evidence/team.json) or a team space.
+Up to block 34578679 of the hourly record. "team" = in [evidence/team.json](evidence/team.json) or a team space.
