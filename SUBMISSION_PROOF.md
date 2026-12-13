@@ -5,11 +5,12 @@ Everything below can be checked by anyone, with **no keys and no PROS**:
 ```
 git clone https://github.com/Bigmanmarsh/pharaday && cd pharaday && npm ci
 (cd contracts && forge build)   # optional: lets the script compare deployed bytecode with this repo
-npm run reproduce                # 23 checks against Pharos Atlantic, free reads only
+npm run reproduce                # 31 checks against Pharos Atlantic, free reads only
 ```
 
-Last run (12 Dec 2026): **23/23 PASS**: network, contract wiring, byte-for-byte code match for all 3 contracts,
-Gate 0 sponsored + declined transactions (attributed from balances), all 12 Cage checks, public stats.
+Last run (13 Dec 2026): **31/31 PASS**: network, contract wiring, byte-for-byte code match for all 3 contracts,
+Gate 0 sponsored + declined transactions (attributed from balances), all 12 Cage checks, our own vault (locked, cap, and the
+member join + send it paid), the 5 A/B/C kit receipts re-attributed from balances, public stats.
 
 ## Try it
 - Live app: **https://pharaday.vercel.app** (Wallet, Pay people, Rattle the Cage, Stats, Feedback)
@@ -39,10 +40,13 @@ Fee attribution is proven from the sender's balance at the block before and at t
 not from labels: `node scripts/fee-attribution.mjs`.
 
 ## Tests (run on every push: [CI](https://github.com/Bigmanmarsh/pharaday/actions))
-- **36 contract tests** (Foundry): Cage rules, attacks, join/invite, payday, feedback roles, 2 fuzz tests × 512 runs, and a
+- **48 contract tests** (Foundry): Cage rules, attacks, join/invite, payday, feedback roles, edge cases (spoofed caller, other
+  chains, attached value, other targets, exact reserve, over-balance and zero-address sends), 7 fuzz tests × 512 runs, and a
   local storm: with rules off, 980 bot sends drained the pool and only 20/100 members were served; with the Cage on,
   100/100 members served and 0 bot sends paid. (The storm runs locally only, never on the shared testnet.)
-- **SDK**: our 0x53 signer is byte-identical to the official starter kit on 12 frozen vectors.
+- **SDK, 37 offline tests** (fake RPC, no network): our 0x53 signer is byte-identical to the official starter kit on 12 frozen
+  vectors; all 4 fee verdicts; previews priced at the effective gas price; gas cap passed to estimates; never sends when the
+  sponsor says no; RPC batching, "too fast" retries and batch fallback.
 - **Secret scan**: no key from our machine appears in the repo.
 
 ## Pharos findings

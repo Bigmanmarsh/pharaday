@@ -3,7 +3,7 @@
 // (For the byte-for-byte code check, build first: cd contracts && forge build)
 import { readFileSync, existsSync } from 'node:fs';
 import { Interface } from 'ethers';
-import { rpcClient, ATLANTIC, attributeFee } from '../packages/sdk/src/index.js';
+import { rpcClient, ATLANTIC, attributeFee, payerStatus } from '../packages/sdk/src/index.js';
 import { cageCases, askCage } from '../apps/web/src/cage-cases.js';
 
 const dep = JSON.parse(readFileSync(new URL('../deployments/atlantic-688689.json', import.meta.url), 'utf8'));
@@ -106,7 +106,52 @@ for (const c of cases) {
   });
 }
 
-// 6. Public stats are rebuilt from the same chain
+// 6. Track 1: Pharaday's own gas vault is funded and really paid for a member
+const pool = JSON.parse(readFileSync(new URL('../evidence/pool-proof.json', import.meta.url), 'utf8'));
+await check('vault', 'Pharaday has PROS locked in the SponsorRegistry, cap 10 gwei, not exiting', async () => {
+  const s = await payerStatus(rpc, dep.Pharaday.address);
+  return { ok: s.lockedWei > 0n && s.maxGasPriceWei === 10_000_000_000n && !s.exiting, detail: `locked ${Number(s.lockedWei) / 1e18} PROS, cap ${Number(s.maxGasPriceWei) / 1e9} gwei` };
+});
+for (const step of ['join', 'send']) {
+  await check('vault', `member ${step}: 0x53 paid by Pharaday itself, member paid 0`, async () => {
+    const h = pool.steps[step].tx;
+    const tx = await rpc('eth_getTransactionByHash', [h]);
+    const a = await attributeFee(rpc, await rpc('eth_getTransactionReceipt', [h]));
+    return { ok: tx.type === '0x53' && eqA(tx.payer, dep.Pharaday.address) && a.verdict === 'SPONSORED_SUCCESS' && a.senderDeltaWei === 0n, detail: `${a.verdict}, member delta ${a.senderDeltaWei} wei` };
+  });
+}
+
+// 7. A/B/C boundaries: Pharos's official kit run against ChallengeSponsor (evidence/kit/)
+const kitTx = (file, label) => {
+  const j = JSON.parse(readFileSync(new URL(`../evidence/kit/${file}`, import.meta.url), 'utf8'));
+  const find = (o) => {
+    if (!o || typeof o !== 'object') return null;
+    if (o.label === label) return JSON.stringify(o).match(/"txHash":"(0x[0-9a-f]{64})"/)?.[1];
+    for (const v of Object.values(o)) { const r = find(v); if (r) return r; }
+    return null;
+  };
+  const h = find(j);
+  if (!h) throw new Error(`no ${label} tx in ${file}`);
+  return h;
+};
+const ABC = [
+  ['challenge-01-isolation.json', 'c-spoof-payerdata', 'C (no quota) spoofs payer data: declined, C pays its own gas', 'SPONSOR_DECLINED_SENDER_PAID', true],
+  ['challenge-01-isolation.json', 'a-tamper', 'A tampers with the call: declined, A pays its own gas', 'SPONSOR_DECLINED_SENDER_PAID', true],
+  ['challenge-02-ledger-forensics.json', 'a-approved-then-reverts', 'A approved but the app reverts: sponsor still pays', 'SPONSORED_BUT_APP_REVERTED', true],
+  ['challenge-02-ledger-forensics.json', 'a-direct-willpay', 'A calls without sponsorship: A pays, normal tx', 'SELF_PAID_SUCCESS', false],
+  ['challenge-01-isolation.json', 'b-control', 'B control: ChallengeSponsor pays, B pays 0', 'SPONSORED_SUCCESS', true],
+];
+for (const [file, label, name, want, sponsored] of ABC) {
+  await check('abc', name, async () => {
+    const h = kitTx(file, label);
+    const tx = await rpc('eth_getTransactionByHash', [h]);
+    const a = await attributeFee(rpc, await rpc('eth_getTransactionReceipt', [h]));
+    const payerOk = sponsored ? (tx.type === '0x53' && eqA(tx.payer, ATLANTIC.challengeSponsor)) : tx.type !== '0x53';
+    return { ok: payerOk && a.verdict === want, detail: `${h.slice(0, 10)}… ${a.verdict}` };
+  });
+}
+
+// 8. Public stats are rebuilt from the same chain
 await check('stats', 'evidence/stats.json summary is present (rebuild: node scripts/stats.mjs)', async () => {
   const s = JSON.parse(readFileSync(new URL('../evidence/stats.json', import.meta.url), 'utf8')).summary;
   return { ok: Boolean(s), detail: s ? `up to block ${s.upToBlock}, real people ${s.realPeopleWhoSentGasless}, team txs excluded ${s.teamTxsExcluded}` : 'missing' };
