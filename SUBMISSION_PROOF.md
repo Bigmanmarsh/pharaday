@@ -46,15 +46,29 @@ not from labels: `node scripts/fee-attribution.mjs`.
 - **Secret scan**: no key from our machine appears in the repo.
 
 ## Pharos findings
-See [PHAROS-FINDINGS.md](PHAROS-FINDINGS.md). The headline (candidate new): FaucetSponsor reserves at `tx.gasprice`,
-not `ctx.maxFeePerGas`, so a plain `eth_call` preview says "yes" to a transaction that will be declined. Our SDK previews
-with the real gas price and a state override, so the app never sends a transaction the sponsor will refuse.
+See [PHAROS-FINDINGS.md](PHAROS-FINDINGS.md). The headline: the starter kit's warmup "decline" was approvable, and a
+plain `eth_call` preview of `willPay` says "yes" to a transaction that will be declined (basefee is 0 in a preview).
+Reported as [kit issue #4](https://github.com/code-tsao/pharos-sponsored-tx-challenge-starter-kit/issues/4); **Pharos confirmed it
+and fixed the kit in commit `1f17005`**. They also corrected our guess at the cause: FaucetSponsor prices at the effective
+gas price on purpose. Our SDK previews with the real gas price and a state override, so the app never sends a transaction
+the sponsor will refuse.
+
+## Track 1: Pharaday pays its own gas
+Pharos locked **205 PROS** for Pharaday in the SponsorRegistry ([lock tx](https://atlantic.pharosscan.xyz/tx/0x3a4fde132f0088d4c8ce9abe65e214180c45e86081e5f9b1267b2a78aeb04c60), block 34574563; vault cap 10 gwei).
+`node scripts/pool-proof.mjs` (team accounts, space #3) then sent two 0x53 transactions with **payer = Pharaday itself**:
+
+| Step | Tx | Fee (PROS) | Member paid | Vault change (PROS) |
+|---|---|---|---|---|
+| join with invite | [0x8913b262…](https://atlantic.pharosscan.xyz/tx/0x8913b262ab01c0f81b756010a3397471d87af38a6901b54494b6cb5156cf551a) | 0.000077279 | 0 | −0.000077279 |
+| send 1 tUSD | [0x64215bcf…](https://atlantic.pharosscan.xyz/tx/0x64215bcf39ff959c8da24a97f6f840d7d17795b3fca5b890e6492c45f2768a12) | 0.000070167 | 0 | −0.000070167 |
+
+The vault dropped by exactly the fee, and the member's balance did not move. The app now asks the vault first
+(`ownVaultReady`), then Pharos's sponsors. Every fee is attributed in [FEE-ATTRIBUTION.md](FEE-ATTRIBUTION.md).
 
 ## Real usage
 Counted from the chain every hour by [`scripts/stats.mjs`](scripts/stats.mjs) (GitHub Action), shown at `#/stats`.
 Our own keys and test spaces are listed in [evidence/team.json](evidence/team.json) and **excluded**.
 
 ## Honest gaps (as of 12 Dec)
-- TargetedSponsor allowlist and Track 1 funding requested by email, not granted yet; FaucetSponsor pays meanwhile.
 - A/B/C boundary tests against ChallengeSponsor wait for our account pack.
 - Real outside users: inviting now.

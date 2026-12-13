@@ -23,7 +23,7 @@ const all = new Interface([
   'event Transfer(address indexed from, address indexed to, uint256 value)',
   'event Note(address indexed from, uint256 indexed space, uint8 role, uint8 rating, uint8 kind, string text)',
 ]);
-const SPONSORS = { [ATLANTIC.faucetSponsor.toLowerCase()]: 'FaucetSponsor', [ATLANTIC.targetedSponsor.toLowerCase()]: 'TargetedSponsor', [ADDR.pharaday.toLowerCase()]: 'Pharaday Cage' };
+const SPONSORS = { [ATLANTIC.faucetSponsor.toLowerCase()]: 'FaucetSponsor', [ATLANTIC.targetedSponsor.toLowerCase()]: 'TargetedSponsor', [ADDR.pharaday.toLowerCase()]: 'Pharaday gas pool' };
 const hex = (n) => '0x' + BigInt(n).toString(16);
 // ~225,000 blocks (~2.8 days). The hourly job keeps the gap small, but if it lags we still read
 // every missing block (batched, ~13 round trips at the limit) rather than skip some.

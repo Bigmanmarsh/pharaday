@@ -8,11 +8,12 @@ const root = new URL('../', import.meta.url);
 const stats = JSON.parse(readFileSync(new URL('evidence/stats.json', root), 'utf8'));
 const gate0 = JSON.parse(readFileSync(new URL('evidence/gate0.json', root), 'utf8'));
 const team = JSON.parse(readFileSync(new URL('evidence/team.json', root), 'utf8'));
+const dep = JSON.parse(readFileSync(new URL('deployments/atlantic-688689.json', root), 'utf8'));
 const cacheFile = new URL('evidence/fee-attribution.json', root);
 const cache = existsSync(cacheFile) ? JSON.parse(readFileSync(cacheFile, 'utf8')) : {};
 const rpc = rpcClient(process.env.PHAROS_RPC_URL || ATLANTIC.rpcUrl);
 const EXPL = ATLANTIC.explorer;
-const SPONSORS = { [ATLANTIC.faucetSponsor.toLowerCase()]: 'FaucetSponsor', [ATLANTIC.targetedSponsor.toLowerCase()]: 'TargetedSponsor' };
+const SPONSORS = { [ATLANTIC.faucetSponsor.toLowerCase()]: 'FaucetSponsor', [ATLANTIC.targetedSponsor.toLowerCase()]: 'TargetedSponsor', [dep.Pharaday.address.toLowerCase()]: 'Pharaday gas pool' };
 
 // What each tx did (first Pharaday event in it)
 const what = {};
@@ -46,10 +47,12 @@ writeFileSync(cacheFile, JSON.stringify(cache, null, 1));
 
 const pros = (w) => (Number(BigInt(w)) / 1e18).toFixed(9);
 const rows = list.map((t) => ({ ...t, ...cache[t.hash] })).sort((a, b) => a.block - b.block);
-let sponsoredWei = 0n, userWei = 0n, declinedWei = 0n;
+let sponsoredWei = 0n, poolWei = 0n, userWei = 0n, declinedWei = 0n, adminWei = 0n;
 for (const r of rows) {
-  if (r.verdict === 'SPONSORED_SUCCESS' || r.verdict === 'SPONSORED_BUT_APP_REVERTED') sponsoredWei += BigInt(r.feeWei);
-  else if (r.verdict === 'SPONSOR_DECLINED_SENDER_PAID') declinedWei += -BigInt(r.senderDeltaWei);
+  if (r.verdict === 'SPONSORED_SUCCESS' || r.verdict === 'SPONSORED_BUT_APP_REVERTED') {
+    if (r.sponsor === 'Pharaday gas pool') poolWei += BigInt(r.feeWei); else sponsoredWei += BigInt(r.feeWei);
+  } else if (r.verdict === 'SPONSOR_DECLINED_SENDER_PAID') declinedWei += -BigInt(r.senderDeltaWei);
+  else if (isTeam(r.from) && !r.payer) adminWei += -BigInt(r.senderDeltaWei); // our own setup txs (normal, not 0x53)
   else userWei += -BigInt(r.senderDeltaWei);
 }
 const md = `# Fee attribution: who paid the gas
@@ -60,8 +63,10 @@ nothing and the sponsor paid. Labels never decide the verdict; balances do.
 
 | | PROS |
 |---|---|
-| Gas paid by sponsors (FaucetSponsor / TargetedSponsor) | ${pros(sponsoredWei)} |
+| Gas paid by **Pharaday's own vault** (Track 1, SponsorRegistry) | ${pros(poolWei)} |
+| Gas paid by Pharos sponsors (FaucetSponsor / TargetedSponsor) | ${pros(sponsoredWei)} |
 | Gas paid by app users themselves | **${pros(userWei)}** |
+| Our own setup transactions (team payer opening a space, payday: normal txs, not 0x53) | ${pros(adminWei)} |
 | Gas paid on the one deliberate decline (Gate 0, by our test key) | ${pros(declinedWei)} |
 
 Verdicts: \`SPONSORED_SUCCESS\` sponsor paid and it worked · \`SPONSOR_DECLINED_SENDER_PAID\` sponsor said no, sender paid ·
@@ -74,4 +79,4 @@ ${rows.map((r) => `| ${r.block} | ${r.label} | \`${r.from.slice(0, 8)}…\` | ${
 Up to block ${stats.summary?.upToBlock ?? '?'} of the hourly record. "team" = in [evidence/team.json](evidence/team.json) or a team space.
 `;
 writeFileSync(new URL('FEE-ATTRIBUTION.md', root), md);
-console.log(`\n${rows.length} transactions · sponsors ${pros(sponsoredWei)} PROS · users ${pros(userWei)} PROS · decline ${pros(declinedWei)} PROS`);
+console.log(`\n${rows.length} transactions · pool ${pros(poolWei)} · sponsors ${pros(sponsoredWei)} PROS · admin ${pros(adminWei)} · users ${pros(userWei)} PROS · decline ${pros(declinedWei)} PROS`);

@@ -1,5 +1,5 @@
-// Read-only re-check of PHAROS-FINDINGS #3: does FaucetSponsor's willPay price its reserve from
-// tx.gasprice instead of ctx.maxFeePerGas? No keys, nothing sent. `node scripts/recheck-finding3.mjs`
+// Read-only re-check of PHAROS-FINDINGS #3: a plain eth_call preview of FaucetSponsor's willPay (basefee 0)
+// approves what the chain declines; a priced call matches the chain. (Effective-price reserving is by design.) No keys, nothing sent. `node scripts/recheck-finding3.mjs`
 import { Interface, toBeHex, formatEther } from 'ethers';
 import { rpcClient } from '../packages/sdk/src/index.js';
 const rpc = rpcClient('https://atlantic.dplabs-internal.com');
@@ -24,6 +24,6 @@ const big = (left * 10n) / G; // gasLimit x 1 gwei = 10x the allowance
 const rows = [
   [`${big} gas, maxFee 1 gwei, call gasPrice none (0)`, await ask(big, G, null), 'false (cost 10x allowance)'],
   [`${big} gas, maxFee 1 gwei, call gasPrice 1 gwei`, await ask(big, G, G), 'false'],
-  [`${g} gas, maxFee 10 gwei, call gasPrice 1 gwei`, await ask(g, 10n * G, G), `false if maxFee counted (${formatEther(g * 10n * G)} > ${formatEther(left)})`],
+  [`${g} gas, maxFee 10 gwei, call gasPrice 1 gwei`, await ask(g, 10n * G, G), `true (effective price 1 gwei: by design; would be false only if maxFee were reserved)`],
 ];
 for (const [k, got, want] of rows) console.log(`${k.padEnd(52)} → ${got.padEnd(6)} expected ${want}`);

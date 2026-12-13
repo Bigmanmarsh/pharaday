@@ -21,7 +21,7 @@ const app = new Interface([
   'event Note(address indexed from, uint256 indexed space, uint8 role, uint8 rating, uint8 kind, string text)',
 ]);
 const WATCH = [dep.Pharaday.address, dep.TestDollar.address, ...(dep.Feedback ? [dep.Feedback.address] : [])];
-const SPONSORS = { [ATLANTIC.faucetSponsor.toLowerCase()]: 'FaucetSponsor', [ATLANTIC.targetedSponsor.toLowerCase()]: 'TargetedSponsor', [dep.Pharaday.address.toLowerCase()]: 'Pharaday Cage' };
+const SPONSORS = { [ATLANTIC.faucetSponsor.toLowerCase()]: 'FaucetSponsor', [ATLANTIC.targetedSponsor.toLowerCase()]: 'TargetedSponsor', [dep.Pharaday.address.toLowerCase()]: 'Pharaday gas pool' };
 
 const db = existsSync(OUT) ? JSON.parse(readFileSync(OUT, 'utf8')) : { cursor: dep.Pharaday.block - 1, events: [], txs: {} };
 const head = BigInt(await rpc('eth_blockNumber')) - 2n;

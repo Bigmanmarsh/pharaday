@@ -6,8 +6,10 @@ nothing and the sponsor paid. Labels never decide the verdict; balances do.
 
 | | PROS |
 |---|---|
-| Gas paid by sponsors (FaucetSponsor / TargetedSponsor) | 0.001191525 |
+| Gas paid by **Pharaday's own vault** (Track 1, SponsorRegistry) | 0.000147446 |
+| Gas paid by Pharos sponsors (FaucetSponsor / TargetedSponsor) | 0.001191525 |
 | Gas paid by app users themselves | **0.000000000** |
+| Our own setup transactions (team payer opening a space, payday: normal txs, not 0x53) | 0.000224915 |
 | Gas paid on the one deliberate decline (Gate 0, by our test key) | 0.000034942 |
 
 Verdicts: `SPONSORED_SUCCESS` sponsor paid and it worked · `SPONSOR_DECLINED_SENDER_PAID` sponsor said no, sender paid ·
@@ -29,5 +31,10 @@ Verdicts: `SPONSORED_SUCCESS` sponsor paid and it worked · `SPONSOR_DECLINED_SE
 | 34503399 | join with invite | `0x4b3dd0…` | team | FaucetSponsor | 1 | 0.000098291 | 0 | SPONSORED_SUCCESS | [tx](https://atlantic.pharosscan.xyz/tx/0xa217b686b671a49b529cc5cffaa723e9f9f3630c5543caadd516b3e8a779ce39) |
 | 34506682 | send tUSD | `0xe26828…` | team | FaucetSponsor | 1 | 0.000075252 | 0 | SPONSORED_SUCCESS | [tx](https://atlantic.pharosscan.xyz/tx/0x9874528d55f5fe3bb817fa47fa0b0aac9b17ffb7ef0496345e200e053d1bf325) |
 | 34513458 | get test dollars (drip) | `0x661f2b…` | team | FaucetSponsor | 1 | 0.000054436 | 0 | SPONSORED_SUCCESS | [tx](https://atlantic.pharosscan.xyz/tx/0x2c42be02f12cd31dac7018520c4a1210399a6b9328536f55515f1fed1d13f18b) |
+| 34578407 | open a space | `0x902424…` | team | none (normal tx) | 1 | 0.000100257 | -100257000000000 | SELF_PAID_SUCCESS | [tx](https://atlantic.pharosscan.xyz/tx/0x54627f77cf56e7eadc5de0f0a9ce0ec0b80d7133d2d35b782bf8dddc92c348c9) |
+| 34578440 | join with invite | `0x6c4c5b…` | team | Pharaday gas pool | 1 | 0.000077279 | 0 | SPONSORED_SUCCESS | [tx](https://atlantic.pharosscan.xyz/tx/0x8913b262ab01c0f81b756010a3397471d87af38a6901b54494b6cb5156cf551a) |
+| 34578453 | get test dollars (drip) | `0x902424…` | team | none (normal tx) | 1 | 0.000050535 | -50535000000000 | SELF_PAID_SUCCESS | [tx](https://atlantic.pharosscan.xyz/tx/0x997e53c4655d9fae51358fc8b69c35054c69c5ac293b398745c6f0150e703b17) |
+| 34578458 | payday | `0x902424…` | team | none (normal tx) | 1 | 0.000074123 | -74123000000000 | SELF_PAID_SUCCESS | [tx](https://atlantic.pharosscan.xyz/tx/0x6c77b3526e5141f126eef686a390d027dcdb66ca2afa637a37cb88f865787617) |
+| 34578469 | send tUSD | `0x6c4c5b…` | team | Pharaday gas pool | 1 | 0.000070167 | 0 | SPONSORED_SUCCESS | [tx](https://atlantic.pharosscan.xyz/tx/0x64215bcf39ff959c8da24a97f6f840d7d17795b3fca5b890e6492c45f2768a12) |
 
-Up to block 34542264 of the hourly record. "team" = in [evidence/team.json](evidence/team.json) or a team space.
+Up to block 34578518 of the hourly record. "team" = in [evidence/team.json](evidence/team.json) or a team space.

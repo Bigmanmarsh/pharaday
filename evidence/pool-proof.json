@@ -1,0 +1,27 @@
+{
+  "pharaday": "0x52B787f35Def4297538e63284Da50Ad93dA6D08d",
+  "payer": "0x902424f108755054eCD263AD8A28D4d88685f8bE",
+  "member": "0x6c4C5Bc5587D489458e5584384D9634c22f0Ef4E",
+  "steps": {
+    "join": {
+      "tx": "0x8913b262ab01c0f81b756010a3397471d87af38a6901b54494b6cb5156cf551a",
+      "block": 34578440,
+      "verdict": "SPONSORED_SUCCESS",
+      "feePros": "0.000077279",
+      "memberPaidWei": "0",
+      "vaultDeltaPros": "-0.000077279"
+    },
+    "payday": "0x6c77b3526e5141f126eef686a390d027dcdb66ca2afa637a37cb88f865787617",
+    "send": {
+      "tx": "0x64215bcf39ff959c8da24a97f6f840d7d17795b3fca5b890e6492c45f2768a12",
+      "block": 34578469,
+      "verdict": "SPONSORED_SUCCESS",
+      "feePros": "0.000070167",
+      "memberPaidWei": "0",
+      "vaultDeltaPros": "-0.000070167"
+    }
+  },
+  "space": "3",
+  "lockedAfterPros": "204.999852554",
+  "at": "2026-12-13T18:59:38.369Z"
+}

@@ -20,7 +20,7 @@ else console.log(await attributeFee(rpc, await waitReceipt(rpc, r.sentHash))); /
 | Function | What it does |
 |---|---|
 | `signSponsoredTx(signer, tx)` | builds and signs the `0x53` envelope (byte-identical to the official kit; minimal r/s) |
-| `previewWillPay(rpc, tx, sender)` | `eth_call` of `willPay` as the real sender **at the real gas price** (some sponsors price from `tx.gasprice`; a gas-price-0 preview lies) |
+| `previewWillPay(rpc, tx, sender)` | `eth_call` of `willPay` as the real sender **at the real gas price** (an unpriced preview runs with basefee 0, so effective-price sponsors approve too much; a gas-price-0 preview lies) |
 | `estimateSponsoredGas(rpc, tx, sender, {capGas})` | `eth_estimateGas` with `payer` + `payerData` |
 | `activationStatus(rpc, addr)` | `eth_getProof.isExist`, balance, nonce |
 | `payerStatus(rpc, payer)` | registry locked balance, gas-price cap, exit pending |

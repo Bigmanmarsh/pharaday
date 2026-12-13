@@ -19,7 +19,7 @@ The money is **tUSD, a test dollar with no value** (testnet only).
 | `@pharaday/sdk` | ✅ in repo, tests green · not on npm yet |
 | Contract tests | ✅ 36 pass (incl. fuzz, 512 runs each, and a local 500-bot storm), on every push via CI |
 | Check it yourself, no keys | ✅ `npm run reproduce`: 23/23 checks against Atlantic, incl. byte-for-byte code match · [SUBMISSION_PROOF.md](SUBMISSION_PROOF.md) · [FEE-ATTRIBUTION.md](FEE-ATTRIBUTION.md) (users paid 0 PROS) |
-| Sponsorship of our app on-chain | ✅ passed Pharos code review (12 Dec) · Track 1 chosen: vault max gas price set to 10 gwei ([tx](https://atlantic.pharosscan.xyz/tx/0x646e41fbc0179bfbb3660c261665aa60eda33f0c9c5ca2d53c4627719607e5e6)) · ⏳ 205 PROS lock by Pharos pending. Once funded, the app uses Pharaday's own vault first (`ownVaultReady`), then Pharos sponsors |
+| Sponsorship of our app on-chain (Track 1) | ✅ **Pharaday is its own sponsor.** Passed Pharos code review; vault cap 10 gwei ([tx](https://atlantic.pharosscan.xyz/tx/0x646e41fbc0179bfbb3660c261665aa60eda33f0c9c5ca2d53c4627719607e5e6)); **205 PROS locked** in the SponsorRegistry by Pharos ([lock tx](https://atlantic.pharosscan.xyz/tx/0x3a4fde132f0088d4c8ce9abe65e214180c45e86081e5f9b1267b2a78aeb04c60), block 34574563). A member's join ([tx](https://atlantic.pharosscan.xyz/tx/0x8913b262ab01c0f81b756010a3397471d87af38a6901b54494b6cb5156cf551a)) and send ([tx](https://atlantic.pharosscan.xyz/tx/0x64215bcf39ff959c8da24a97f6f840d7d17795b3fca5b890e6492c45f2768a12)) paid by **our own vault**: member paid 0, vault −fee ([evidence/pool-proof.json](evidence/pool-proof.json), `node scripts/pool-proof.mjs`). The app uses the vault first, then Pharos sponsors |
 | Hosted web app | ✅ **https://pharaday.vercel.app**: open a space, invite links, PIN wallet, gasless join / payday / send (tested end to end on Atlantic) |
 | Payer dashboard + feedback | ✅ `#/people/<space>`: each person, what you paid them, their sends, free sends left, gas covered for them. `#/feedback`: notes signed by the account and sent gasless to [Feedback](https://atlantic.pharosscan.xyz/address/0x2d4e1Efe38F0e0DE3977a745603051ba5d765589), which stamps member/payer/visitor so roles can't be faked |
 | Accounts without a wallet app | ✅ key made in the browser, locked by a PIN · **backup code** (copy/paste, opens only with the PIN) and Restore on any device · optional "show private key" (e.g. for MetaMask) |
@@ -69,9 +69,10 @@ Same pool, same traffic, 500 bot wallets + 20 real members, bots first every rou
 `cd contracts && forge test --match-contract Storm -vv`
 
 ## Found on Pharos while building ([PHAROS-FINDINGS.md](PHAROS-FINDINGS.md))
-- **FaucetSponsor prices its reserve from `tx.gasprice`, not `ctx.maxFeePerGas`.** So an
-  `eth_call` preview (gas price 0) says yes to transactions the chain then declines, with the sender
-  paying. Shown with two mined txs and read-only calls. Our SDK previews at the real price. *(candidate new)*
+- **The starter kit's warmup "decline" step was approvable, and a plain `eth_call` preview of `willPay` says
+  yes to transactions the chain then declines** (the node previews with basefee 0). Shown with two mined txs and
+  read-only calls, reported as [kit issue #4](https://github.com/code-tsao/pharos-sponsored-tx-challenge-starter-kit/issues/4);
+  **Pharos confirmed and fixed the kit** (commit `1f17005`). Our SDK previews at the real price.
 - 1 wei is enough to activate an account for `0x53`.
 - The public RPC also has a per-second cap (`-32011`); save the tx hash before waiting.
 - Explorer verification API: undocumented, and one contract gets HTTP 403.

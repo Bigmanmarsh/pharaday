@@ -14,42 +14,38 @@ So an app's "activation done for you" costs one plain 21,000-gas tx plus 1 wei.
 Evidence: activation `0xbab65e84…19cb` (block 34485890), then sponsored `0x96c1e94d…5815`
 (block 34485902): sender balance 1 wei before and after.
 
-## 3. FaucetSponsor prices its reserve from `tx.gasprice`, not `ctx.maxFeePerGas` — CANDIDATE NEW
+## 3. The kit's warmup "decline" step got approved; previews by `eth_call` say yes to txs the chain declines — CONFIRMED, FIXED BY PHAROS
 **What happened:**
 - The kit's warmup sizes its "over quota" decline as `gasLimit = 0.015 PROS / eth_gasPrice`
   (1,500,000 gas at 10 gwei).
 - We sent exactly that. It was **approved** and the sponsor paid: `0xeb41cce7…09d3`, block 34485940.
-- `allowanceOf(sender)` went 0.0100 → 0.0085 PROS, which is 1,500,000 × **1 gwei** (the price
-  actually charged), not × 10 gwei (the signed `maxFeePerGas`).
+  `allowanceOf(sender)` went 0.0100 → 0.0085 PROS = 1,500,000 × **1 gwei**.
+- A `willPay` preview by plain `eth_call` said yes to a 9M-gas tx; the real tx was declined and the
+  sender paid: `0x216725ae…9fb1`, block 34485987, status 0, sender −34,942 gas × 1 gwei.
 
-**Consequences:**
-1. The kit's "intentional rejection" step does not reject while basefee is below the signed cap.
-2. **A `willPay` preview by `eth_call` (gasprice 0) says yes to txs the chain declines.** Ours
-   did, and the real tx was declined, and the sender paid: `0x216725ae…9fb1`, block 34485987,
-   9,000,000 gas at 1 gwei, status 0, sender −34,942 gas × 1 gwei.
-3. The context's `maxFeePerGas` doesn't bound the sponsor's charge here. The skill says to
-   reserve `gasLimit × maxFeePerGas`; this sponsor doesn't.
+**Why (Pharos's answer, 13 Dec 2026, after reading FaucetSponsor's implementation `0x26851C8d…f585`):**
+- FaucetSponsor prices its reserve **on purpose** at the EIP-1559 effective price,
+  `min(ctx.maxFeePerGas, block.basefee + ctx.effectivePriorityFeePerGas)`, so daily users aren't charged
+  10× their allowance when `eth_gasPrice` is 10 gwei and basefee is 1 gwei. It does not read `tx.gasprice`.
+  Our first write-up said it used `tx.gasprice` and ignored `maxFeePerGas`: **that was our wrong guess at
+  the cause**; the measurements were right, the reading of them wasn't.
+- An unpriced `eth_call` runs with **NoBaseFee (`BASEFEE = 0`)** on standard EVM nodes, so the effective
+  price becomes 0 and the preview approves anything. Passing a non-zero `gasPrice` (plus a balance state
+  override for 1-wei senders, see #6) restores the basefee check. ChallengeSponsor avoids `block.*` and
+  reserves `gasLimit × maxFeePerGas`.
+- **The real bug was the kit's CLI sizing**: `./lab warmup` Step 2 divided 0.015 PROS by `eth_gasPrice`
+  (10 gwei) instead of the effective price (1 gwei), so its "decline" was approvable. **Pharos patched
+  `scripts/lab.mjs` and added the BASEFEE + state-override preview note to `SKILL.md` in commit `1f17005`.**
 
-**Proof by read-only calls** (same ctx: 9M gas, maxFee 1 gwei, allowance left 0.0085):
-| eth_call | willPay result |
-|---|---|
-| no gasPrice | `true` (wrong) |
-| `gasPrice` 1 gwei | `false` (matches the chain) |
-| `gasPrice` 10 gwei | "Generic execution failure" |
+**Read-only proof** (re-run 12 Dec 2026, block 34512662, `node scripts/recheck-finding3.mjs`): allowance 0.00952 PROS;
+95.2M gas @ maxFee 1 gwei → `true` with no gasPrice, `false` at 1 gwei; 1.9M gas @ maxFee 10 gwei, call at 1 gwei → `true`
+(consistent with effective-price reserving: 1.9M × 1 gwei < allowance).
 
-A ctx with 900k gas × **10 gwei** maxFee (0.009 > 0.0085) at call gasPrice 1 gwei → `true`, so
-`ctx.maxFeePerGas` is ignored.
-
-**Expected:** reserve `gasLimit × ctx.maxFeePerGas` (as the kit skill teaches), so an
-`eth_call` preview is honest.
-**Our fix (SDK):** `previewWillPay` always sends `gasPrice` = baseFee + min(tip, maxFee − baseFee).
-The fixed preview gives 9M → false and 90k → true.
-**Re-checked 12 Dec 2026, block 34512662** (read-only, `node scripts/recheck-finding3.mjs`): allowance 0.00952 PROS;
-95.2M gas @ maxFee 1 gwei → `true` with no gasPrice, `false` at 1 gwei; 1.9M gas @ maxFee **10 gwei**, call at 1 gwei → `true`
-(0.019 at maxFee > allowance). Reported to code@pharos.xyz.
-**Open:** FaucetSponsor's source isn't in the kit (its code is a 268-byte proxy). Read the
-implementation before reporting; check whether ChallengeSponsor / TargetedSponsor behave the same.
-**Reported:** [starter kit issue #4](https://github.com/code-tsao/pharos-sponsored-tx-challenge-starter-kit/issues/4) (12 Dec 2026) and code@pharos.xyz. Not a security bug: the sponsor never overpays.
+**Lesson for apps (kept in our SDK):** never trust a plain `eth_call` preview of `willPay`. `previewWillPay` always
+sends `gasPrice` = baseFee + min(tip, maxFee − baseFee) and a balance override, so Pharaday never sends a tx a sponsor
+will decline.
+**Reported:** [starter kit issue #4](https://github.com/code-tsao/pharos-sponsored-tx-challenge-starter-kit/issues/4)
+and code@pharos.xyz (12 Dec). **Pharos confirmed the kit bug and fixed it in `1f17005`** (13 Dec).
 
 ## 4. The public RPC has a per-second cap too — small, app-relevant
 Besides 500 req / 5 min, a burst of ~4 parallel calls got `-32011 "cu limit exceeded; Request too

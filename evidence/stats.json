@@ -1,5 +1,5 @@
 {
- "cursor": 34542264,
+ "cursor": 34578518,
  "events": [
   {
    "type": "SpaceCreated",
@@ -154,6 +154,99 @@
    "from": "0x0000000000000000000000000000000000000000",
    "to": "0x661f2b4F16389a2C5f9d1b8215D1F06905B94925",
    "value": "10000000000"
+  },
+  {
+   "type": "SpaceCreated",
+   "contract": "0x52b787f35def4297538e63284da50ad93da6d08d",
+   "block": 34578407,
+   "tx": "0x54627f77cf56e7eadc5de0f0a9ce0ec0b80d7133d2d35b782bf8dddc92c348c9",
+   "logIndex": 0,
+   "space": "3",
+   "admin": "0x902424f108755054eCD263AD8A28D4d88685f8bE"
+  },
+  {
+   "type": "Sponsored",
+   "contract": "0x52b787f35def4297538e63284da50ad93da6d08d",
+   "block": 34578440,
+   "tx": "0x8913b262ab01c0f81b756010a3397471d87af38a6901b54494b6cb5156cf551a",
+   "logIndex": 0,
+   "member": "0x6c4C5Bc5587D489458e5584384D9634c22f0Ef4E",
+   "nonce": "0",
+   "fn": "0x6170b162",
+   "reservedWei": "250662000000000"
+  },
+  {
+   "type": "Joined",
+   "contract": "0x52b787f35def4297538e63284da50ad93da6d08d",
+   "block": 34578440,
+   "tx": "0x8913b262ab01c0f81b756010a3397471d87af38a6901b54494b6cb5156cf551a",
+   "logIndex": 1,
+   "space": "3",
+   "member": "0x6c4C5Bc5587D489458e5584384D9634c22f0Ef4E",
+   "inviteKey": "0x10D98047acC896a13Aee2B5df3Aad2fAE175013b"
+  },
+  {
+   "type": "Transfer",
+   "contract": "0xffeb8e73d9e5fd171ee02f8416f12df02414314b",
+   "block": 34578453,
+   "tx": "0x997e53c4655d9fae51358fc8b69c35054c69c5ac293b398745c6f0150e703b17",
+   "logIndex": 0,
+   "from": "0x0000000000000000000000000000000000000000",
+   "to": "0x902424f108755054eCD263AD8A28D4d88685f8bE",
+   "value": "10000000000"
+  },
+  {
+   "type": "Transfer",
+   "contract": "0xffeb8e73d9e5fd171ee02f8416f12df02414314b",
+   "block": 34578458,
+   "tx": "0x6c77b3526e5141f126eef686a390d027dcdb66ca2afa637a37cb88f865787617",
+   "logIndex": 0,
+   "from": "0x902424f108755054eCD263AD8A28D4d88685f8bE",
+   "to": "0x6c4C5Bc5587D489458e5584384D9634c22f0Ef4E",
+   "value": "50000000"
+  },
+  {
+   "type": "Payday",
+   "contract": "0x52b787f35def4297538e63284da50ad93da6d08d",
+   "block": 34578458,
+   "tx": "0x6c77b3526e5141f126eef686a390d027dcdb66ca2afa637a37cb88f865787617",
+   "logIndex": 1,
+   "space": "3",
+   "period": "2",
+   "people": "1",
+   "total": "50000000"
+  },
+  {
+   "type": "Sponsored",
+   "contract": "0x52b787f35def4297538e63284da50ad93da6d08d",
+   "block": 34578469,
+   "tx": "0x64215bcf39ff959c8da24a97f6f840d7d17795b3fca5b890e6492c45f2768a12",
+   "logIndex": 0,
+   "member": "0x6c4C5Bc5587D489458e5584384D9634c22f0Ef4E",
+   "nonce": "1",
+   "fn": "0xd0679d34",
+   "reservedWei": "215276000000000"
+  },
+  {
+   "type": "Transfer",
+   "contract": "0xffeb8e73d9e5fd171ee02f8416f12df02414314b",
+   "block": 34578469,
+   "tx": "0x64215bcf39ff959c8da24a97f6f840d7d17795b3fca5b890e6492c45f2768a12",
+   "logIndex": 1,
+   "from": "0x6c4C5Bc5587D489458e5584384D9634c22f0Ef4E",
+   "to": "0x902424f108755054eCD263AD8A28D4d88685f8bE",
+   "value": "1000000"
+  },
+  {
+   "type": "Sent",
+   "contract": "0x52b787f35def4297538e63284da50ad93da6d08d",
+   "block": 34578469,
+   "tx": "0x64215bcf39ff959c8da24a97f6f840d7d17795b3fca5b890e6492c45f2768a12",
+   "logIndex": 2,
+   "from": "0x6c4C5Bc5587D489458e5584384D9634c22f0Ef4E",
+   "to": "0x902424f108755054eCD263AD8A28D4d88685f8bE",
+   "amount": "1000000",
+   "sendsLeft": "19"
   }
  ],
  "txs": {
@@ -288,11 +381,66 @@
    "gasPrice": "1000000000",
    "block": 34513458,
    "time": 1797102512
+  },
+  "0x54627f77cf56e7eadc5de0f0a9ce0ec0b80d7133d2d35b782bf8dddc92c348c9": {
+   "from": "0x902424f108755054eCD263AD8A28D4d88685f8bE",
+   "type": "0x2",
+   "payer": null,
+   "sponsor": "self-paid",
+   "status": 1,
+   "gasUsed": 100257,
+   "gasPrice": "1000000000",
+   "block": 34578407,
+   "time": 1797188318
+  },
+  "0x8913b262ab01c0f81b756010a3397471d87af38a6901b54494b6cb5156cf551a": {
+   "from": "0x6c4C5Bc5587D489458e5584384D9634c22f0Ef4E",
+   "type": "0x53",
+   "payer": "0x52B787f35Def4297538e63284Da50Ad93dA6D08d",
+   "sponsor": "Pharaday gas pool",
+   "status": 1,
+   "gasUsed": 77279,
+   "gasPrice": "1000000000",
+   "block": 34578440,
+   "time": 1797188345
+  },
+  "0x997e53c4655d9fae51358fc8b69c35054c69c5ac293b398745c6f0150e703b17": {
+   "from": "0x902424f108755054eCD263AD8A28D4d88685f8bE",
+   "type": "0x2",
+   "payer": null,
+   "sponsor": "self-paid",
+   "status": 1,
+   "gasUsed": 50535,
+   "gasPrice": "1000000000",
+   "block": 34578453,
+   "time": 1797188354
+  },
+  "0x6c77b3526e5141f126eef686a390d027dcdb66ca2afa637a37cb88f865787617": {
+   "from": "0x902424f108755054eCD263AD8A28D4d88685f8bE",
+   "type": "0x2",
+   "payer": null,
+   "sponsor": "self-paid",
+   "status": 1,
+   "gasUsed": 74123,
+   "gasPrice": "1000000000",
+   "block": 34578458,
+   "time": 1797188357
+  },
+  "0x64215bcf39ff959c8da24a97f6f840d7d17795b3fca5b890e6492c45f2768a12": {
+   "from": "0x6c4C5Bc5587D489458e5584384D9634c22f0Ef4E",
+   "type": "0x53",
+   "payer": "0x52B787f35Def4297538e63284Da50Ad93dA6D08d",
+   "sponsor": "Pharaday gas pool",
+   "status": 1,
+   "gasUsed": 70167,
+   "gasPrice": "1000000000",
+   "block": 34578469,
+   "time": 1797188367
   }
  },
  "summary": {
-  "updatedAt": "2026-12-13T05:14:41.730Z",
-  "upToBlock": 34542264,
+  "updatedAt": "2026-12-13T19:01:10.097Z",
+  "upToBlock": 34578518,
   "realPeopleWhoSentGasless": 1,
   "realSponsoredTxs": 1,
   "realSponsoredTxsSucceeded": 1,
@@ -307,7 +455,7 @@
   },
   "realGasSponsoredPros": 0.000098291,
   "realUserGasPaidPros": 0,
-  "teamTxsExcluded": 11,
+  "teamTxsExcluded": 16,
   "note": "Real = not in evidence/team.json and not in a team space. Re-run: node scripts/stats.mjs"
  }
 }

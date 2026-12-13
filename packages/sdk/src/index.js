@@ -171,9 +171,9 @@ export async function effectiveGasPrice(rpc, tx) {
 
 /**
  * Ask the sponsor's willPay, as the real sender, with the exact fields we will sign.
- * The call carries gasPrice = the effective price: some sponsors (FaucetSponsor, seen 12 Dec 2026)
- * price their reserve from tx.gasprice, not ctx.maxFeePerGas. Without it an eth_call runs at
- * gasprice 0 and says yes to transactions the chain will decline (PHAROS-FINDINGS #3).
+ * The call carries gasPrice = the effective price. Without it an eth_call runs with basefee 0, so sponsors that
+ * price at the effective gas price (FaucetSponsor, by design) say yes to transactions the chain will decline
+ * (PHAROS-FINDINGS #3, confirmed by Pharos 13 Dec 2026).
  */
 export async function previewWillPay(rpc, tx, sender) {
   const data = willPayIface.encodeFunctionData('willPay', [paymentContext(tx, sender)]);

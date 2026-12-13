@@ -4,12 +4,15 @@
     "0x902424f108755054eCD263AD8A28D4d88685f8bE",
     "0x1Ee4fDc6c2f83d804A9eec2035eF489d99fd022d",
     "0x99c0168B4962A9e31c1d1173742580036da55552",
-    "0x5baD191F3f9446511EFAe8202C5fcD5A0cc2b2cB"
+    "0x5baD191F3f9446511EFAe8202C5fcD5A0cc2b2cB",
+    "0x6c4C5Bc5587D489458e5584384D9634c22f0Ef4E"
   ],
   "spaces": [
-    1
+    1,
+    3
   ],
   "labels": {
-    "0x5baD191F3f9446511EFAe8202C5fcD5A0cc2b2cB": "Marshall (space #2 payer; his invitees count as real users)"
+    "0x5baD191F3f9446511EFAe8202C5fcD5A0cc2b2cB": "Marshall (space #2 payer; his invitees count as real users)",
+    "0x6c4C5Bc5587D489458e5584384D9634c22f0Ef4E": "Team member for the Track 1 pool proof (space #3, payer = deployer)"
   }
 }
