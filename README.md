@@ -25,7 +25,7 @@ The money is **tUSD, a test dollar with no value** (testnet only).
 | Accounts without a wallet app | ✅ key made in the browser, locked by a PIN · **backup code** (copy/paste, opens only with the PIN) and Restore on any device · optional "show private key" (e.g. for MetaMask) |
 | Payer controls | ✅ one named invite link per person with copied / used status, cancel a link, nicknames (private, kept in the backup), **remove a member** to stop paying their gas, payday "same amount for everyone" |
 | Real outside users | ⏳ inviting now (counted publicly, team excluded) |
-| A/B/C boundaries vs ChallengeSponsor, B control tx | ⏳ waiting for our account pack |
+| A/B/C boundaries vs ChallengeSponsor, B control tx | ✅ official kit challenges 01 + 02 all passed on-chain, B control [0x3ae60ec0…](https://atlantic.pharosscan.xyz/tx/0x3ae60ec0af49bafa1aeb281240408ec4b97aca6977d0d2218220826d7faa0aac) ([receipts](SUBMISSION_PROOF.md#abc-boundaries-vs-challengesponsor-official-kit-13-dec)) |
 
 ## How it works
 **Payer (space admin):** opens a space, sends one-time invite links, pays people on payday.

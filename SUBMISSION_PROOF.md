@@ -65,6 +65,21 @@ Pharos locked **205 PROS** for Pharaday in the SponsorRegistry ([lock tx](https:
 The vault dropped by exactly the fee, and the member's balance did not move. The app now asks the vault first
 (`ownVaultReady`), then Pharos's sponsors. Every fee is attributed in [FEE-ATTRIBUTION.md](FEE-ATTRIBUTION.md).
 
+## A/B/C boundaries vs ChallengeSponsor (official kit, 13 Dec)
+Run with Pharos's own starter kit at its latest commit `1f17005` (`npm run challenge:01 -- --broadcast`, `npm run challenge:02 -- --broadcast`)
+using our assigned accounts A `0x3190…5177`, B `0xc909…1f62`, C `0xb274…B0E1`. Payer: ChallengeSponsor `0xfa21…431B`.
+Full reports: [evidence/kit/](evidence/kit/).
+
+| Case | Account | Tx | Block | Result | What it proves |
+|---|---|---|---|---|---|
+| C spoofs payer data | C (no quota) | [0x23b696ae…](https://atlantic.pharosscan.xyz/tx/0x23b696aea8109d7cdb3ed48faa1a6c84a0e939355e179cf86eccc0b3609ef0c4) | 34584112 | declined (0x0), C paid its own gas | an ungranted sender can't borrow sponsorship |
+| A tampers with the call | A | [0x5fa1ec55…](https://atlantic.pharosscan.xyz/tx/0x5fa1ec55d3df551a344fcd6167127a2c70add51830558a6dc2b8817f603f84c9) | 34584124 | declined (0x0), A's quota unchanged (0.02) | the sponsor checks the exact call, not just the sender |
+| A approved, then the call reverts | A | [0x02094619…](https://atlantic.pharosscan.xyz/tx/0x02094619e39f051c6c7dbc56a4966826241748cfdb37a2ddc9e43fb447965ce9) | 34584164 | reverted, payer charged, quota 0.02 → 0.0185 | a reverting sponsored call still spends quota |
+| A calls without sponsorship | A | [0x53112071…](https://atlantic.pharosscan.xyz/tx/0x53112071d675e58a90e1198d3f93b56aa1f265e82102c570f77a0404444ad4bb) | 34584179 | success, A paid, quota untouched | direct calls never touch the sponsor budget |
+| **B control** | B | [0x3ae60ec0…](https://atlantic.pharosscan.xyz/tx/0x3ae60ec0af49bafa1aeb281240408ec4b97aca6977d0d2218220826d7faa0aac) | 34584140 | **success**, quota 0.01 → 0.00946523 | legit quota works; B's budget is separate from A's |
+
+Kit verdicts: challenge 01 `allPassed: true`, challenge 02 `allPassed: true`.
+
 ## Real usage
 Counted from the chain every hour by [`scripts/stats.mjs`](scripts/stats.mjs) (GitHub Action), shown at `#/stats`.
 Our own keys and test spaces are listed in [evidence/team.json](evidence/team.json) and **excluded**.
