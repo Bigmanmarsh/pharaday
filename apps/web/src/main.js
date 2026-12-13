@@ -157,7 +157,8 @@ async function wallet() {
   const w = await getWallet('member');
   render('<div class="card">Loading your wallet…</div>');
   const [m, [sendsLeft], bal] = await Promise.all([readApp('members', [w.address]), readApp('chargeLeft', [w.address]), usdBalance(w.address)]);
-  if (m.space === 0n) return render(`<div class="card"><h2>Not a member</h2><p>${addrLink(w.address)} isn't in a space (removed, or left). Ask for a new invite.</p></div>`);
+  if (m.space === 0n) return render(`<div class="card"><h2>Not a member</h2><p>${addrLink(w.address)} isn't in a space (removed, or left), so nobody pays your gas right now.</p>
+    <p>Your tUSD is still yours: <b>${usd(bal)} tUSD</b>. Ask a payer for a new invite to send it with zero gas again.</p></div>`);
   const s = await readApp('spaces', [m.space]);
   const pct = Math.round((Number(sendsLeft) / Number(s.sendsPerPeriod)) * 100);
   render(`

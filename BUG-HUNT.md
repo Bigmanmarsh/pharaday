@@ -64,3 +64,6 @@ Stories with no new bugs:
 - Storm ×10: 5,000 bots × 5 rounds (25,000 cheat attempts): rules off → members served 0/100; rules on → 100/100, bots paid 0.
 - Last-seat race on-chain (bonus C): one block, one approval, the loser declined before running (vault paid 0 for it).
 - Every tx/address linked in the docs is checked on-chain (`npm run check-links`, in CI).
+- F13 (small): a removed member saw only "Not a member", not their tUSD, though we promise "they keep the tUSD".
+  The page now shows the balance and how to get back in. Also checked live: remove (two taps) → member sees it;
+  backup code → browser wiped → restore (wrong PIN refused, right PIN brings back space, balance, nicknames).
