@@ -13,12 +13,14 @@
     "ethers": "^6.17.0"
   },
   "scripts": {
-    "test": "npm test -w @pharaday/sdk && cd contracts && forge test",
+    "test": "npm test -w @pharaday/sdk && npm run test:web && cd contracts && forge test",
     "test:sdk": "npm test -w @pharaday/sdk",
     "test:contracts": "cd contracts && forge test",
     "secret-scan": "node scripts/secret-scan.mjs",
     "gate0": "node scripts/gate0.mjs",
     "reproduce": "node scripts/reproduce.mjs",
-    "fee-attribution": "node scripts/fee-attribution.mjs"
+    "fee-attribution": "node scripts/fee-attribution.mjs",
+    "test:web": "node --test apps/web/test/parse-logs.test.js",
+    "check-links": "node scripts/check-links.mjs"
   }
 }

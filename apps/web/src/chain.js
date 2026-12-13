@@ -171,7 +171,8 @@ export function parseLogs(logs) {
   const out = [];
   for (const l of logs || []) {
     if (l.address.toLowerCase() !== ADDR.pharaday.toLowerCase()) continue;
-    try { out.push(appI.parseLog(l)); } catch { /* sponsor log */ }
+    // ethers returns null for events not in appI (e.g. the Cage's own `Sponsored` log when Pharaday pays the gas)
+    try { const e = appI.parseLog(l); if (e) out.push(e); } catch { /* sponsor log */ }
   }
   return out;
 }

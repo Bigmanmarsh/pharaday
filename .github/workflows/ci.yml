@@ -17,6 +17,8 @@ jobs:
         run: node scripts/secret-scan.mjs
       - name: SDK tests (signing byte-identical to the official kit)
         run: npm run test:sdk
+      - name: Web app logic tests
+        run: npm run test:web
       - uses: foundry-rs/foundry-toolchain@v1
         with:
           version: v1.10.1
@@ -25,5 +27,7 @@ jobs:
         run: forge test -vv
       - name: Reproduce against Atlantic (free reads, no keys)
         run: npm run reproduce
+      - name: Every tx/address linked in the docs exists on-chain
+        run: npm run check-links
       - name: Web app builds
         run: npm run build -w pharaday-web

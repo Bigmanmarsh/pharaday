@@ -1,0 +1,44 @@
+{
+  "what": "Two invitees race for the last seat; payer = Pharaday (its own funded sponsor)",
+  "pharaday": "0x52B787f35Def4297538e63284Da50Ad93dA6D08d",
+  "space": "3",
+  "startBlock": 34586137,
+  "seatsAfter": "2/2",
+  "results": [
+    {
+      "racer": "A",
+      "address": "0x319002965978db4d92E2B9849EB5e27171225177",
+      "tx": "0x8f65cf3dc5e9ceccf95cb82030361c3b59bc00b3be1aa3ae940e4f285ee01909",
+      "payer": "0x52B787f35Def4297538e63284Da50Ad93dA6D08d",
+      "block": 34586138,
+      "index": 0,
+      "status": 1,
+      "verdict": "SPONSORED_SUCCESS",
+      "feePros": "0.000077279",
+      "senderPaidWei": "0",
+      "joined": true
+    },
+    {
+      "racer": "B",
+      "address": "0xc909406C2b27e49112E731F9880B345486961f62",
+      "tx": "0x1515b85a1bc87f906c27be73d1510e561704f77fc73339e87a0ba215661b3180",
+      "payer": "0x52B787f35Def4297538e63284Da50Ad93dA6D08d",
+      "block": 34586138,
+      "index": 1,
+      "status": 0,
+      "verdict": "SPONSOR_DECLINED_SENDER_PAID",
+      "feePros": "0.000044141",
+      "senderPaidWei": "44141000000000",
+      "joined": false
+    }
+  ],
+  "approvedCount": 1,
+  "joinedCount": 1,
+  "vaultDeltaPros": "-0.000077279",
+  "verdict": {
+    "atMostOneApproved": true,
+    "exactlyOneJoined": true,
+    "seatNeverOversold": true
+  },
+  "at": "2026-12-13T21:58:37.329Z"
+}

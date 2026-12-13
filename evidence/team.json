@@ -5,14 +5,25 @@
     "0x1Ee4fDc6c2f83d804A9eec2035eF489d99fd022d",
     "0x99c0168B4962A9e31c1d1173742580036da55552",
     "0x5baD191F3f9446511EFAe8202C5fcD5A0cc2b2cB",
-    "0x6c4C5Bc5587D489458e5584384D9634c22f0Ef4E"
+    "0x6c4C5Bc5587D489458e5584384D9634c22f0Ef4E",
+    "0x319002965978db4d92E2B9849EB5e27171225177",
+    "0xc909406C2b27e49112E731F9880B345486961f62",
+    "0xb274952CC1e6C55e4f09C8A8Fb432DEc90A8B0E1",
+    "0x18415214F88a18A8c04656D3a69046Af53552C01",
+    "0xffe6f8a24EAF63ED56fB856396dbAFfEaD1A2F30"
   ],
   "spaces": [
     1,
-    3
+    3,
+    4
   ],
   "labels": {
     "0x5baD191F3f9446511EFAe8202C5fcD5A0cc2b2cB": "Marshall (space #2 payer; his invitees count as real users)",
-    "0x6c4C5Bc5587D489458e5584384D9634c22f0Ef4E": "Team member for the Track 1 pool proof (space #3, payer = deployer)"
+    "0x6c4C5Bc5587D489458e5584384D9634c22f0Ef4E": "Team member for the Track 1 pool proof (space #3, payer = deployer)",
+    "0x319002965978db4d92E2B9849EB5e27171225177": "Pharos pack account A (kit boundaries; won the last-seat race, space #3)",
+    "0xc909406C2b27e49112E731F9880B345486961f62": "Pharos pack account B (B control; lost the last-seat race)",
+    "0xb274952CC1e6C55e4f09C8A8Fb432DEc90A8B0E1": "Pharos pack account C (no quota; kit boundaries)",
+    "0x18415214F88a18A8c04656D3a69046Af53552C01": "Stress-test payer (space #4, 13 Dec)",
+    "0xffe6f8a24EAF63ED56fB856396dbAFfEaD1A2F30": "Stress-test member \"Tolu\" (space #4)"
   }
 }

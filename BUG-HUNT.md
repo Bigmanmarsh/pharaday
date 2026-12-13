@@ -51,3 +51,16 @@ Stories with no new bugs:
 
 - The hourly `stats` GitHub job had never run on schedule. Started by hand on 12 Dec (run #1 succeeded, record refreshed to block 34514376); watch that the hourly runs follow.
 - Invite links and nicknames live on the payer's device (and in the backup code). Moving with only the private key keeps the space and members (on-chain) but not unused links or nicknames.
+
+## Stress pass, 13 Dec (late)
+- **F12 (real, live since the vault went on):** after a send paid by Pharaday's own vault, the screen showed
+  "Cannot read properties of null (reading 'name')" although the send **succeeded** (a user could send twice by mistake).
+  Cause: the receipt also holds the Cage's `Sponsored` log; ethers returns `null` for events not in the app ABI and
+  `parseLogs` kept the null. Fixed in `apps/web/src/chain.js`; regression test `apps/web/test/parse-logs.test.js` (in CI).
+  Found by a full local run on Atlantic: payer PIN (wrong PIN refused) → payer code → open space (2 sends) → drip →
+  named invite → join (paid by Pharaday gas pool) → payday (FaucetSponsor fallback) → double-tap send (sent once) →
+  sends run out ("No free sends left…", button locked).
+- Contract fuzz: all 7 fuzz tests × 20,000 runs = 140,000 random cases, 0 failures.
+- Storm ×10: 5,000 bots × 5 rounds (25,000 cheat attempts): rules off → members served 0/100; rules on → 100/100, bots paid 0.
+- Last-seat race on-chain (bonus C): one block, one approval, the loser declined before running (vault paid 0 for it).
+- Every tx/address linked in the docs is checked on-chain (`npm run check-links`, in CI).

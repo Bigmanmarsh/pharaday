@@ -151,7 +151,25 @@ for (const [file, label, name, want, sponsored] of ABC) {
   });
 }
 
-// 8. Public stats are rebuilt from the same chain
+// 8. Bonus C: two invitees raced for Pharaday's last seat in the same block (evidence/race-proof.json)
+if (existsSync(new URL('../evidence/race-proof.json', import.meta.url))) {
+  const race = JSON.parse(readFileSync(new URL('../evidence/race-proof.json', import.meta.url), 'utf8'));
+  await check('race', 'last seat: both in one block, first approved + paid by Pharaday, second declined (Pharaday paid nothing for it)', async () => {
+    const rs = [];
+    for (const r of race.results) {
+      const tx = await rpc('eth_getTransactionByHash', [r.tx]);
+      const rc = await rpc('eth_getTransactionReceipt', [r.tx]);
+      const a = await attributeFee(rpc, rc);
+      rs.push({ payerOk: tx.type === '0x53' && eqA(tx.payer, dep.Pharaday.address), block: BigInt(rc.blockNumber), index: BigInt(rc.transactionIndex), verdict: a.verdict });
+    }
+    rs.sort((x, y) => (x.block === y.block ? Number(x.index - y.index) : Number(x.block - y.block)));
+    const ok = rs.length === 2 && rs.every((r) => r.payerOk) && rs[0].block === rs[1].block
+      && rs[0].verdict === 'SPONSORED_SUCCESS' && rs[1].verdict === 'SPONSOR_DECLINED_SENDER_PAID';
+    return { ok, detail: `block ${rs[0]?.block}: ${rs.map((r) => r.verdict).join(' then ')}` };
+  });
+}
+
+// 9. Public stats are rebuilt from the same chain
 await check('stats', 'evidence/stats.json summary is present (rebuild: node scripts/stats.mjs)', async () => {
   const s = JSON.parse(readFileSync(new URL('../evidence/stats.json', import.meta.url), 'utf8')).summary;
   return { ok: Boolean(s), detail: s ? `up to block ${s.upToBlock}, real people ${s.realPeopleWhoSentGasless}, team txs excluded ${s.teamTxsExcluded}` : 'missing' };

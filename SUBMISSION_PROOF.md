@@ -41,9 +41,10 @@ not from labels: `node scripts/fee-attribution.mjs`.
 
 ## Tests (run on every push: [CI](https://github.com/Bigmanmarsh/pharaday/actions))
 - **48 contract tests** (Foundry): Cage rules, attacks, join/invite, payday, feedback roles, edge cases (spoofed caller, other
-  chains, attached value, other targets, exact reserve, over-balance and zero-address sends), 7 fuzz tests × 512 runs, and a
+  chains, attached value, other targets, exact reserve, over-balance and zero-address sends), 7 fuzz tests × 512 runs in CI (also run at 20,000 each = 140,000 cases, 0 failures), and a
   local storm: with rules off, 980 bot sends drained the pool and only 20/100 members were served; with the Cage on,
-  100/100 members served and 0 bot sends paid. (The storm runs locally only, never on the shared testnet.)
+  100/100 members served and 0 bot sends paid. Re-run ×10 (5,000 bots, 25,000 cheat attempts): rules off served 0/100 members,
+  rules on served 100/100 and paid 0 bots. (The storm runs locally only, never on the shared testnet.)
 - **SDK, 37 offline tests** (fake RPC, no network): our 0x53 signer is byte-identical to the official starter kit on 12 frozen
   vectors; all 4 fee verdicts; previews priced at the effective gas price; gas cap passed to estimates; never sends when the
   sponsor says no; RPC batching, "too fast" retries and batch fallback.
@@ -83,6 +84,19 @@ Full reports: [evidence/kit/](evidence/kit/).
 | **B control** | B | [0x3ae60ec0…](https://atlantic.pharosscan.xyz/tx/0x3ae60ec0af49bafa1aeb281240408ec4b97aca6977d0d2218220826d7faa0aac) | 34584140 | **success**, quota 0.01 → 0.00946523 | legit quota works; B's budget is separate from A's |
 
 Kit verdicts: challenge 01 `allPassed: true`, challenge 02 `allPassed: true`.
+
+## Bonus C: two requests race for one slot (payer = Pharaday, 13 Dec)
+`node scripts/race-proof.mjs`: team space #3 was set to have **one free seat**. Pack accounts A and B each held a valid invite.
+Both 0x53 joins were signed first (both previews said yes: the seat was free), then sent at the same moment.
+
+| Order in block 34586138 | Racer | Tx | Result | Fee | Who paid |
+|---|---|---|---|---|---|
+| index 0 | A | [0x8f65cf3d…](https://atlantic.pharosscan.xyz/tx/0x8f65cf3dc5e9ceccf95cb82030361c3b59bc00b3be1aa3ae940e4f285ee01909) | joined (seat 2/2) | 0.000077279 | **Pharaday's vault** (A paid 0) |
+| index 1 | B | [0x1515b85a…](https://atlantic.pharosscan.xyz/tx/0x1515b85a1bc87f906c27be73d1510e561704f77fc73339e87a0ba215661b3180) | declined: `SpaceFull` | 0.000044141 | B (its own gas; vault paid 0) |
+
+At most one approval (`approvedCount: 1`), the seat was never oversold, and the vault moved by exactly the winner's fee.
+Why: `willPay` runs again for each transaction at execution time, so the second one sees the seat already taken and is
+declined *before* it runs. Pharaday never pays for a loser. Full record: [evidence/race-proof.json](evidence/race-proof.json).
 
 ## Real usage
 Counted from the chain every hour by [`scripts/stats.mjs`](scripts/stats.mjs) (GitHub Action), shown at `#/stats`.
