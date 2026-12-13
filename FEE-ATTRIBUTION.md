@@ -30,4 +30,4 @@ Verdicts: `SPONSORED_SUCCESS` sponsor paid and it worked · `SPONSOR_DECLINED_SE
 | 34506682 | send tUSD | `0xe26828…` | team | FaucetSponsor | 1 | 0.000075252 | 0 | SPONSORED_SUCCESS | [tx](https://atlantic.pharosscan.xyz/tx/0x9874528d55f5fe3bb817fa47fa0b0aac9b17ffb7ef0496345e200e053d1bf325) |
 | 34513458 | get test dollars (drip) | `0x661f2b…` | team | FaucetSponsor | 1 | 0.000054436 | 0 | SPONSORED_SUCCESS | [tx](https://atlantic.pharosscan.xyz/tx/0x2c42be02f12cd31dac7018520c4a1210399a6b9328536f55515f1fed1d13f18b) |
 
-Up to block 34514376 of the hourly record. "team" = in [evidence/team.json](evidence/team.json) or a team space.
+Up to block 34542264 of the hourly record. "team" = in [evidence/team.json](evidence/team.json) or a team space.
