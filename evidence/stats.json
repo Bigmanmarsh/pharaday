@@ -1,5 +1,5 @@
 {
- "cursor": 34598665,
+ "cursor": 34599255,
  "events": [
   {
    "type": "SpaceCreated",
@@ -672,6 +672,27 @@
    "space": "2",
    "member": "0x08D977b80cbFCc9dfA2C507E84D075bDc6968FC6",
    "inviteKey": "0xC1fcc0d74096cFF1B699fd54699d38e55FdbB7bc"
+  },
+  {
+   "type": "Sponsored",
+   "contract": "0x52b787f35def4297538e63284da50ad93da6d08d",
+   "block": 34598943,
+   "tx": "0xfb4d09e07d6aaa28eb21c5a7ccaa1292473e228abeb6a749ed1156de011d84b4",
+   "logIndex": 0,
+   "member": "0x1FfF2F75353bFFD0e10c810fC014dFa727DE213A",
+   "nonce": "0",
+   "fn": "0x6170b162",
+   "reservedWei": "326054000000000"
+  },
+  {
+   "type": "Joined",
+   "contract": "0x52b787f35def4297538e63284da50ad93da6d08d",
+   "block": 34598943,
+   "tx": "0xfb4d09e07d6aaa28eb21c5a7ccaa1292473e228abeb6a749ed1156de011d84b4",
+   "logIndex": 1,
+   "space": "2",
+   "member": "0x1FfF2F75353bFFD0e10c810fC014dFa727DE213A",
+   "inviteKey": "0xf2499E5A55560eB2Ae59ecEE08374755655Ba716"
   }
  ],
  "txs": {
@@ -1103,25 +1124,36 @@
    "gasPrice": "1000000000",
    "block": 34598494,
    "time": 1797215801
+  },
+  "0xfb4d09e07d6aaa28eb21c5a7ccaa1292473e228abeb6a749ed1156de011d84b4": {
+   "from": "0x1FfF2F75353bFFD0e10c810fC014dFa727DE213A",
+   "type": "0x53",
+   "payer": "0x52B787f35Def4297538e63284Da50Ad93dA6D08d",
+   "sponsor": "Pharaday gas pool",
+   "status": 1,
+   "gasUsed": 77255,
+   "gasPrice": "1000000000",
+   "block": 34598943,
+   "time": 1797216430
   }
  },
  "summary": {
-  "updatedAt": "2026-12-14T02:41:05.876Z",
-  "upToBlock": 34598665,
-  "realPeopleWhoSentGasless": 4,
-  "realSponsoredTxs": 4,
-  "realSponsoredTxsSucceeded": 4,
+  "updatedAt": "2026-12-14T02:55:04.065Z",
+  "upToBlock": 34599255,
+  "realPeopleWhoSentGasless": 5,
+  "realSponsoredTxs": 5,
+  "realSponsoredTxsSucceeded": 5,
   "realSpaces": 0,
-  "realJoins": 4,
+  "realJoins": 5,
   "realSends": 0,
   "realRefusedSends": 0,
   "realPaydays": 0,
   "realFeedback": 0,
   "realSponsoredBy": {
    "FaucetSponsor": 1,
-   "Pharaday gas pool": 3
+   "Pharaday gas pool": 4
   },
-  "realGasSponsoredPros": 0.000330128,
+  "realGasSponsoredPros": 0.000407383,
   "realUserGasPaidPros": 0,
   "teamTxsExcluded": 35,
   "note": "Real = not in evidence/team.json and not in a team space. Re-run: node scripts/stats.mjs"

@@ -6,7 +6,7 @@ nothing and the sponsor paid. Labels never decide the verdict; balances do.
 
 | | PROS |
 |---|---|
-| Gas paid by **Pharaday's own vault** (Track 1, SponsorRegistry) | 0.001046139 |
+| Gas paid by **Pharaday's own vault** (Track 1, SponsorRegistry) | 0.001123394 |
 | Gas paid by Pharos sponsors (FaucetSponsor / TargetedSponsor) | 0.002243642 |
 | Gas paid by app users themselves | **0.000000000** |
 | Our own setup transactions (team payer opening a space, payday: normal txs, not 0x53) | 0.000224915 |
@@ -58,5 +58,6 @@ Verdicts: `SPONSORED_SUCCESS` sponsor paid and it worked · `SPONSOR_DECLINED_SE
 | 34598313 | join with invite | `0x62e506…` | real | Pharaday gas pool | 1 | 0.000077279 | 0 | SPONSORED_SUCCESS | [tx](https://atlantic.pharosscan.xyz/tx/0x6f41b45ec9664d9bb64b97787cd9d74c90e018d98c15c199d6490840956d6e88) |
 | 34598416 | join with invite | `0xd82583…` | real | Pharaday gas pool | 1 | 0.000077279 | 0 | SPONSORED_SUCCESS | [tx](https://atlantic.pharosscan.xyz/tx/0x6803b87f762ad4a0adba08127263df59a8e40022ea78f73e6707492f0a6b5221) |
 | 34598494 | join with invite | `0x08d977…` | real | Pharaday gas pool | 1 | 0.000077279 | 0 | SPONSORED_SUCCESS | [tx](https://atlantic.pharosscan.xyz/tx/0x7dfa375f53ec0fd19ee78f696716e2b9dea3222ad41169d399fcc6da6bd79bd7) |
+| 34598943 | join with invite | `0x1fff2f…` | real | Pharaday gas pool | 1 | 0.000077255 | 0 | SPONSORED_SUCCESS | [tx](https://atlantic.pharosscan.xyz/tx/0xfb4d09e07d6aaa28eb21c5a7ccaa1292473e228abeb6a749ed1156de011d84b4) |
 
-Up to block 34598665 of the hourly record. "team" = in [evidence/team.json](evidence/team.json) or a team space.
+Up to block 34599255 of the hourly record. "team" = in [evidence/team.json](evidence/team.json) or a team space.
