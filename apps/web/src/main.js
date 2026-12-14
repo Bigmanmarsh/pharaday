@@ -6,7 +6,7 @@ import {
 } from './chain.js';
 import { hasKey, keyAddress, unlocked, createKey, unlock, store, makeBackup, readBackup, restoreBackup, revealKey, importKey } from './keys.js';
 import { statsPage, rattlePage, peoplePage } from './pages.js';
-import { FEEDBACK, fbI, KINDS, tusdHistory } from './data.js';
+import { FEEDBACK, fbI, KINDS, tusdHistory, loadChain } from './data.js';
 
 const $ = (s, el = document) => el.querySelector(s);
 const app = $('#app');
@@ -266,6 +266,7 @@ async function pay() {
   ]);
   const hadMember = invites.map((i) => Boolean(i.member));
   await resolveMembers(sid, invites, open); // only for links used since last time (sequential search, rare)
+  await addChainMembers(sid, invites).catch(() => {}); // people who joined via links made on another device
   save();
   const inSpace = await Promise.all(invites.map((i, k) => (hadMember[k] ? inKnown[k] : i.member ? isIn(i.member) : false)));
   const link = (i) => `${location.origin}/#/join/${spaceId}/${i.pk}`;
@@ -421,6 +422,19 @@ async function findMySpace(address) {
 }
 
 /** Fill invite.member for links that were used (found on-chain). */
+/** Everyone who joined this space, read from the chain, so payday works from any device (not only the one that made the links). */
+async function addChainMembers(sid, invites) {
+  const data = await loadChain({ wantTx: () => false });
+  for (const e of data.events) {
+    if (e.type !== 'Joined' || String(e.space) !== String(sid)) continue;
+    const m = getAddress(e.member);
+    if (invites.some((i) => i.member && i.member.toLowerCase() === m.toLowerCase())) continue;
+    const inv = invites.find((i) => i.addr.toLowerCase() === String(e.inviteKey).toLowerCase());
+    if (inv) inv.member = m;
+    else invites.push({ addr: getAddress(e.inviteKey), member: m, name: '', madeAt: 0, fromChain: true });
+  }
+}
+
 async function resolveMembers(spaceId, invites, open) {
   if (invites.some((x, i) => !open[i] && !x.member && !x.revoked && x.addedBlock == null)) {
     // old records without addedBlock: one chunked scan of Joined logs for this space
