@@ -10,12 +10,20 @@
     "0xc909406C2b27e49112E731F9880B345486961f62",
     "0xb274952CC1e6C55e4f09C8A8Fb432DEc90A8B0E1",
     "0x18415214F88a18A8c04656D3a69046Af53552C01",
-    "0xffe6f8a24EAF63ED56fB856396dbAFfEaD1A2F30"
+    "0xffe6f8a24EAF63ED56fB856396dbAFfEaD1A2F30",
+    "0x5F068bEe3c70Ed49FD10a6C851B36cb3D8a80d3d",
+    "0xBBC67659420415415C5704eaD3aDf5ac53EFD222",
+    "0xda14670aF47345f6F8Fd6EcA33F5BfcAC50cc031",
+    "0x42e5C1692D682B7830a70F930894916Dc4018198",
+    "0x87A9036e668Ac2653E31a1758F75D2c5590359d4"
   ],
   "spaces": [
     1,
     3,
-    4
+    4,
+    5,
+    6,
+    7
   ],
   "labels": {
     "0x5baD191F3f9446511EFAe8202C5fcD5A0cc2b2cB": "Marshall (space #2 payer; his invitees count as real users)",
@@ -24,6 +32,11 @@
     "0xc909406C2b27e49112E731F9880B345486961f62": "Pharos pack account B (B control; lost the last-seat race)",
     "0xb274952CC1e6C55e4f09C8A8Fb432DEc90A8B0E1": "Pharos pack account C (no quota; kit boundaries)",
     "0x18415214F88a18A8c04656D3a69046Af53552C01": "Stress-test payer (space #4, 13 Dec)",
-    "0xffe6f8a24EAF63ED56fB856396dbAFfEaD1A2F30": "Stress-test member \"Tolu\" (space #4)"
+    "0xffe6f8a24EAF63ED56fB856396dbAFfEaD1A2F30": "Stress-test member \"Tolu\" (space #4)",
+    "0x5F068bEe3c70Ed49FD10a6C851B36cb3D8a80d3d": "Demo-video test payer (space #5, unused)",
+    "0xBBC67659420415415C5704eaD3aDf5ac53EFD222": "Demo-video test payer (space #6)",
+    "0xda14670aF47345f6F8Fd6EcA33F5BfcAC50cc031": "Demo-video test member \"Ada\" (space #6)",
+    "0x42e5C1692D682B7830a70F930894916Dc4018198": "Demo-video test payer (space #7, the one in the video)",
+    "0x87A9036e668Ac2653E31a1758F75D2c5590359d4": "Demo-video test member \"Ada\" (space #7, the one in the video)"
   }
 }
