@@ -3,6 +3,10 @@ name: stats
 on:
   schedule:
     - cron: '17 * * * *'
+    - cron: '47 * * * *' # GitHub often skips scheduled runs; two slots per hour
+  push: # also after every code push (the bot's own stats commit does not trigger it again)
+    branches: [main]
+    paths-ignore: ['evidence/stats.json', 'evidence/fee-attribution.json', 'FEE-ATTRIBUTION.md']
   workflow_dispatch:
 permissions:
   contents: write

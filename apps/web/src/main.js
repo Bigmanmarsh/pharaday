@@ -1,4 +1,5 @@
 import { Wallet, getAddress, isAddress } from 'ethers';
+import { ATLANTIC } from '@pharaday/sdk';
 import {
   ADDR, EXPLORER, appI, usdI, REASONS, usd, toUsd, readApp, usdBalance, isActivated, gasless, parseLogs,
   activate, inviteSignature, explain, findInviteUse, getLogsRange, rpc,
@@ -156,10 +157,15 @@ async function wallet() {
   }
   const w = await getWallet('member');
   render('<div class="card">Loading your wallet…</div>');
-  const [m, [sendsLeft], bal] = await Promise.all([readApp('members', [w.address]), readApp('chargeLeft', [w.address]), usdBalance(w.address)]);
+  const known = store.get('mspace:' + w.address, null);
+  const [m, [sendsLeft], bal, sKnown] = await Promise.all([readApp('members', [w.address]), readApp('chargeLeft', [w.address]), usdBalance(w.address),
+    known ? readApp('spaces', [BigInt(known)]) : null]);
   if (m.space === 0n) return render(`<div class="card"><h2>Not a member</h2><p>${addrLink(w.address)} isn't in a space (removed, or left), so nobody pays your gas right now.</p>
     <p>Your tUSD is still yours: <b>${usd(bal)} tUSD</b>. Ask a payer for a new invite to send it with zero gas again.</p></div>`);
-  const s = await readApp('spaces', [m.space]);
+  const s = known && BigInt(known) === m.space ? sKnown : await readApp('spaces', [m.space]);
+  store.set('mspace:' + w.address, String(m.space));
+  const history = tusdHistory(w.address); // after the main reads, so its big log batch never delays them
+  history.catch(() => {});
   const pct = Math.round((Number(sendsLeft) / Number(s.sendsPerPeriod)) * 100);
   render(`
   <section class="card">
@@ -209,7 +215,7 @@ async function wallet() {
     }
     busy(btn, false);
   };
-  tusdHistory(w.address).then((h) => {
+  history.then((h) => {
     $('#hist').innerHTML = h.length ? h.slice(0, 30).map((x) => `<div class="hrow">${x.from === w.address ? '↑ sent' : x.from === s.admin ? '↓ payday' : '↓ got'} <b>${usd(x.amount)} tUSD</b> ${x.from === w.address ? 'to ' + short(x.to) : 'from ' + short(x.from)} · ${txLink(x.hash, 'tx')}</div>`).join('') : 'Nothing yet. Payday money and sends show up here.';
   }).catch(() => { $('#hist').textContent = 'Could not load history right now.'; });
 }
@@ -551,6 +557,8 @@ async function route() {
   }
 }
 window.addEventListener('hashchange', route);
+// open the connection to the RPC now (the first request costs ~1 s of setup), outside the app's request queue
+fetch(ATLANTIC.rpcUrl, { method: 'POST', headers: { 'content-type': 'application/json' }, body: '{"jsonrpc":"2.0","id":0,"method":"eth_chainId","params":[]}' }).catch(() => {});
 route();
 
 // ------------------------------------------------------------------ feedback (sent gasless, public on-chain)

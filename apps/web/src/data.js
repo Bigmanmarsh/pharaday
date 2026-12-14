@@ -36,11 +36,12 @@ const MAX_LIVE_CHUNKS = 250;
 export async function loadChain({ wantTx = () => true, onStep = () => {} } = {}) {
   onStep('Reading the saved record…');
   let db = { cursor: ADDR.deployBlock - 1, events: [], txs: {} };
-  try {
-    const r = await fetch(`${STATS_URL}?t=${Math.floor(Date.now() / 60000)}`);
-    if (r.ok) db = await r.json();
-  } catch { /* start from scratch */ }
-  const head = BigInt(await rpc('eth_blockNumber'));
+  const [saved, headHex] = await Promise.all([
+    fetch(`${STATS_URL}?t=${Math.floor(Date.now() / 60000)}`).then((r) => (r.ok ? r.json() : null)).catch(() => null),
+    rpc('eth_blockNumber'),
+  ]);
+  if (saved) db = saved;
+  const head = BigInt(headHex);
   let from = BigInt(db.cursor) + 1n;
   let stale = false;
   if (head - from > BigInt(MAX_LIVE_CHUNKS * 900)) { stale = true; from = head - BigInt(MAX_LIVE_CHUNKS * 900); }
