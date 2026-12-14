@@ -6,8 +6,8 @@ nothing and the sponsor paid. Labels never decide the verdict; balances do.
 
 | | PROS |
 |---|---|
-| Gas paid by **Pharaday's own vault** (Track 1, SponsorRegistry) | 0.000147446 |
-| Gas paid by Pharos sponsors (FaucetSponsor / TargetedSponsor) | 0.001191525 |
+| Gas paid by **Pharaday's own vault** (Track 1, SponsorRegistry) | 0.001046139 |
+| Gas paid by Pharos sponsors (FaucetSponsor / TargetedSponsor) | 0.002243642 |
 | Gas paid by app users themselves | **0.000000000** |
 | Our own setup transactions (team payer opening a space, payday: normal txs, not 0x53) | 0.000224915 |
 | Gas paid on the one deliberate decline (Gate 0, by our test key) | 0.000034942 |
@@ -36,5 +36,27 @@ Verdicts: `SPONSORED_SUCCESS` sponsor paid and it worked · `SPONSOR_DECLINED_SE
 | 34578453 | get test dollars (drip) | `0x902424…` | team | none (normal tx) | 1 | 0.000050535 | -50535000000000 | SELF_PAID_SUCCESS | [tx](https://atlantic.pharosscan.xyz/tx/0x997e53c4655d9fae51358fc8b69c35054c69c5ac293b398745c6f0150e703b17) |
 | 34578458 | payday | `0x902424…` | team | none (normal tx) | 1 | 0.000074123 | -74123000000000 | SELF_PAID_SUCCESS | [tx](https://atlantic.pharosscan.xyz/tx/0x6c77b3526e5141f126eef686a390d027dcdb66ca2afa637a37cb88f865787617) |
 | 34578469 | send tUSD | `0x6c4c5b…` | team | Pharaday gas pool | 1 | 0.000070167 | 0 | SPONSORED_SUCCESS | [tx](https://atlantic.pharosscan.xyz/tx/0x64215bcf39ff959c8da24a97f6f840d7d17795b3fca5b890e6492c45f2768a12) |
+| 34586138 | join with invite | `0x319002…` | team | Pharaday gas pool | 1 | 0.000077279 | 0 | SPONSORED_SUCCESS | [tx](https://atlantic.pharosscan.xyz/tx/0x8f65cf3dc5e9ceccf95cb82030361c3b59bc00b3be1aa3ae940e4f285ee01909) |
+| 34586402 | open a space | `0x184152…` | team | FaucetSponsor | 1 | 0.000138011 | 0 | SPONSORED_SUCCESS | [tx](https://atlantic.pharosscan.xyz/tx/0xaf03f3e2cf7f6d8534fc66a9491554dbedf5de9fa060854da9b6d1730b11822c) |
+| 34586449 | get test dollars (drip) | `0x184152…` | team | FaucetSponsor | 1 | 0.000071536 | 0 | SPONSORED_SUCCESS | [tx](https://atlantic.pharosscan.xyz/tx/0x0e09ea68b12dbafa53a0f89ea5df5411b7f61d3ee88de75c9253d4514183fe09) |
+| 34586513 | join with invite | `0xffe6f8…` | team | Pharaday gas pool | 1 | 0.000077279 | 0 | SPONSORED_SUCCESS | [tx](https://atlantic.pharosscan.xyz/tx/0xb86043c364e1ca5d4cb9cc1ff83b8f2e5123f2dcfea59ebf663ffb562d6ceb02) |
+| 34586557 | payday | `0x184152…` | team | FaucetSponsor | 1 | 0.000095155 | 0 | SPONSORED_SUCCESS | [tx](https://atlantic.pharosscan.xyz/tx/0x952efe69c5165b8542f2b6ea9e86b4ac1cbd81f1ff4fc14ba7cf50c2f974d50b) |
+| 34586588 | send tUSD | `0xffe6f8…` | team | Pharaday gas pool | 1 | 0.000070167 | 0 | SPONSORED_SUCCESS | [tx](https://atlantic.pharosscan.xyz/tx/0xadaccd60d8150820b37ff0894aa88ff7b42e6cb35354612f4d1a73bdca838948) |
+| 34586633 | send tUSD | `0xffe6f8…` | team | Pharaday gas pool | 1 | 0.000069996 | 0 | SPONSORED_SUCCESS | [tx](https://atlantic.pharosscan.xyz/tx/0xeb1dd31c35a9c092d760b44708c1e77bf92b8b7ebaad068b076c10836898411c) |
+| 34591390 | join with invite | `0xcac996…` | team | Pharaday gas pool | 1 | 0.000077267 | 0 | SPONSORED_SUCCESS | [tx](https://atlantic.pharosscan.xyz/tx/0xd5c3273f4b056d9d1cae8bb5c461d28f5de23521896dfd50db098a6692467476) |
+| 34591802 | open a space | `0x5f068b…` | team | FaucetSponsor | 1 | 0.000138011 | 0 | SPONSORED_SUCCESS | [tx](https://atlantic.pharosscan.xyz/tx/0x33e33e5353e353561d6fa175aa76f3d4e4936f02e30854505865b5f8ccd67e3a) |
+| 34591878 | open a space | `0xbbc676…` | team | FaucetSponsor | 1 | 0.000138011 | 0 | SPONSORED_SUCCESS | [tx](https://atlantic.pharosscan.xyz/tx/0x92eb76daa6db0983383d69b3dfe179b206d9adcce169f38a823411749995ed5e) |
+| 34591898 | get test dollars (drip) | `0xbbc676…` | team | FaucetSponsor | 1 | 0.000071536 | 0 | SPONSORED_SUCCESS | [tx](https://atlantic.pharosscan.xyz/tx/0x597a4a18958272e1a8083ff5750966d91271d738cdf2b6e1f8e3db7845593b06) |
+| 34591947 | join with invite | `0xda1467…` | team | Pharaday gas pool | 1 | 0.000077267 | 0 | SPONSORED_SUCCESS | [tx](https://atlantic.pharosscan.xyz/tx/0x121446c7f9d223f7fb84be97ce67d5c4acfea352a3a1d2b6622f3fe961eaf3d3) |
+| 34591975 | payday | `0xbbc676…` | team | FaucetSponsor | 1 | 0.000095155 | 0 | SPONSORED_SUCCESS | [tx](https://atlantic.pharosscan.xyz/tx/0x66d46a9c7d76aa3b4f54786b6fd58e11203070d5633b35092e2811834a40a47d) |
+| 34591988 | send tUSD | `0xda1467…` | team | Pharaday gas pool | 1 | 0.000070167 | 0 | SPONSORED_SUCCESS | [tx](https://atlantic.pharosscan.xyz/tx/0xc081721343b645c412f344850841e36e676be8e0eeed4d071fe705275f3656ea) |
+| 34592924 | open a space | `0x42e5c1…` | team | FaucetSponsor | 1 | 0.000138011 | 0 | SPONSORED_SUCCESS | [tx](https://atlantic.pharosscan.xyz/tx/0xb2370f8add7577994eb98e81f081b8b68bd9f4598943ba9491a8f8a3ecadf269) |
+| 34592946 | get test dollars (drip) | `0x42e5c1…` | team | FaucetSponsor | 1 | 0.000071536 | 0 | SPONSORED_SUCCESS | [tx](https://atlantic.pharosscan.xyz/tx/0xf4b5386c370798a0c46902b8edd538e2784f0a0ba6a2cdf0f0d0dfa482899d59) |
+| 34593001 | join with invite | `0x87a903…` | team | Pharaday gas pool | 1 | 0.000077267 | 0 | SPONSORED_SUCCESS | [tx](https://atlantic.pharosscan.xyz/tx/0xd1e83acebcf3be0d7e96f1002c32dfabd47e410f5219ae967e83ef703692fc6d) |
+| 34593030 | payday | `0x42e5c1…` | team | FaucetSponsor | 1 | 0.000095155 | 0 | SPONSORED_SUCCESS | [tx](https://atlantic.pharosscan.xyz/tx/0x630684e9aaa50732588b0e434d4e421a97d3fad27e2498cb78794d4be49ed144) |
+| 34593043 | send tUSD | `0x87a903…` | team | Pharaday gas pool | 1 | 0.000070167 | 0 | SPONSORED_SUCCESS | [tx](https://atlantic.pharosscan.xyz/tx/0x82fc2dd13edb7c881d9ece9e9fe8f2d89dec7cb24db6efe155cd5a1a84ad1be5) |
+| 34598313 | join with invite | `0x62e506…` | real | Pharaday gas pool | 1 | 0.000077279 | 0 | SPONSORED_SUCCESS | [tx](https://atlantic.pharosscan.xyz/tx/0x6f41b45ec9664d9bb64b97787cd9d74c90e018d98c15c199d6490840956d6e88) |
+| 34598416 | join with invite | `0xd82583…` | real | Pharaday gas pool | 1 | 0.000077279 | 0 | SPONSORED_SUCCESS | [tx](https://atlantic.pharosscan.xyz/tx/0x6803b87f762ad4a0adba08127263df59a8e40022ea78f73e6707492f0a6b5221) |
+| 34598494 | join with invite | `0x08d977…` | real | Pharaday gas pool | 1 | 0.000077279 | 0 | SPONSORED_SUCCESS | [tx](https://atlantic.pharosscan.xyz/tx/0x7dfa375f53ec0fd19ee78f696716e2b9dea3222ad41169d399fcc6da6bd79bd7) |
 
-Up to block 34581108 of the hourly record. "team" = in [evidence/team.json](evidence/team.json) or a team space.
+Up to block 34598665 of the hourly record. "team" = in [evidence/team.json](evidence/team.json) or a team space.
