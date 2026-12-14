@@ -1,5 +1,5 @@
 {
- "cursor": 34599255,
+ "cursor": 34615588,
  "events": [
   {
    "type": "SpaceCreated",
@@ -693,6 +693,77 @@
    "space": "2",
    "member": "0x1FfF2F75353bFFD0e10c810fC014dFa727DE213A",
    "inviteKey": "0xf2499E5A55560eB2Ae59ecEE08374755655Ba716"
+  },
+  {
+   "type": "Transfer",
+   "contract": "0xffeb8e73d9e5fd171ee02f8416f12df02414314b",
+   "block": 34611137,
+   "tx": "0x9069b003c922ceb912915be0bc3d4402c008803a8836e55a8bbcb7feac2c5567",
+   "logIndex": 1,
+   "from": "0x0000000000000000000000000000000000000000",
+   "to": "0x5baD191F3f9446511EFAe8202C5fcD5A0cc2b2cB",
+   "value": "10000000000"
+  },
+  {
+   "type": "Transfer",
+   "contract": "0xffeb8e73d9e5fd171ee02f8416f12df02414314b",
+   "block": 34611375,
+   "tx": "0xc0308ac6afe3bc16107ba35437dc612e0c2674d1421b9eb70f0200d833c46e2e",
+   "logIndex": 1,
+   "from": "0x5baD191F3f9446511EFAe8202C5fcD5A0cc2b2cB",
+   "to": "0xfdE7B619d9B2cc1d428a3A772fE9227b19BD6eDf",
+   "value": "100000000"
+  },
+  {
+   "type": "Transfer",
+   "contract": "0xffeb8e73d9e5fd171ee02f8416f12df02414314b",
+   "block": 34611375,
+   "tx": "0xc0308ac6afe3bc16107ba35437dc612e0c2674d1421b9eb70f0200d833c46e2e",
+   "logIndex": 2,
+   "from": "0x5baD191F3f9446511EFAe8202C5fcD5A0cc2b2cB",
+   "to": "0x62e506ac2C6f69b02533E8d63B6eD245554F607a",
+   "value": "100000000"
+  },
+  {
+   "type": "Transfer",
+   "contract": "0xffeb8e73d9e5fd171ee02f8416f12df02414314b",
+   "block": 34611375,
+   "tx": "0xc0308ac6afe3bc16107ba35437dc612e0c2674d1421b9eb70f0200d833c46e2e",
+   "logIndex": 3,
+   "from": "0x5baD191F3f9446511EFAe8202C5fcD5A0cc2b2cB",
+   "to": "0x1FfF2F75353bFFD0e10c810fC014dFa727DE213A",
+   "value": "100000000"
+  },
+  {
+   "type": "Transfer",
+   "contract": "0xffeb8e73d9e5fd171ee02f8416f12df02414314b",
+   "block": 34611375,
+   "tx": "0xc0308ac6afe3bc16107ba35437dc612e0c2674d1421b9eb70f0200d833c46e2e",
+   "logIndex": 4,
+   "from": "0x5baD191F3f9446511EFAe8202C5fcD5A0cc2b2cB",
+   "to": "0x08D977b80cbFCc9dfA2C507E84D075bDc6968FC6",
+   "value": "100000000"
+  },
+  {
+   "type": "Transfer",
+   "contract": "0xffeb8e73d9e5fd171ee02f8416f12df02414314b",
+   "block": 34611375,
+   "tx": "0xc0308ac6afe3bc16107ba35437dc612e0c2674d1421b9eb70f0200d833c46e2e",
+   "logIndex": 5,
+   "from": "0x5baD191F3f9446511EFAe8202C5fcD5A0cc2b2cB",
+   "to": "0xd825836Dcab301d97CD9632EAc7352244E39b974",
+   "value": "99890000"
+  },
+  {
+   "type": "Payday",
+   "contract": "0x52b787f35def4297538e63284da50ad93da6d08d",
+   "block": 34611375,
+   "tx": "0xc0308ac6afe3bc16107ba35437dc612e0c2674d1421b9eb70f0200d833c46e2e",
+   "logIndex": 6,
+   "space": "2",
+   "period": "2",
+   "people": "5",
+   "total": "499890000"
   }
  ],
  "txs": {
@@ -1135,11 +1206,33 @@
    "gasPrice": "1000000000",
    "block": 34598943,
    "time": 1797216430
+  },
+  "0x9069b003c922ceb912915be0bc3d4402c008803a8836e55a8bbcb7feac2c5567": {
+   "from": "0x5baD191F3f9446511EFAe8202C5fcD5A0cc2b2cB",
+   "type": "0x53",
+   "payer": "0x0873E89858D3B08da1B7Bd63a8846a12FfdB1356",
+   "sponsor": "FaucetSponsor",
+   "status": 1,
+   "gasUsed": 71171,
+   "gasPrice": "1000000000",
+   "block": 34611137,
+   "time": 1797232888
+  },
+  "0xc0308ac6afe3bc16107ba35437dc612e0c2674d1421b9eb70f0200d833c46e2e": {
+   "from": "0x5baD191F3f9446511EFAe8202C5fcD5A0cc2b2cB",
+   "type": "0x53",
+   "payer": "0x0873E89858D3B08da1B7Bd63a8846a12FfdB1356",
+   "sponsor": "FaucetSponsor",
+   "status": 1,
+   "gasUsed": 211772,
+   "gasPrice": "1000000000",
+   "block": 34611375,
+   "time": 1797233205
   }
  },
  "summary": {
-  "updatedAt": "2026-12-14T02:55:04.065Z",
-  "upToBlock": 34599255,
+  "updatedAt": "2026-12-14T08:59:24.730Z",
+  "upToBlock": 34615588,
   "realPeopleWhoSentGasless": 5,
   "realSponsoredTxs": 5,
   "realSponsoredTxsSucceeded": 5,
@@ -1147,7 +1240,7 @@
   "realJoins": 5,
   "realSends": 0,
   "realRefusedSends": 0,
-  "realPaydays": 0,
+  "realPaydays": 1,
   "realFeedback": 0,
   "realSponsoredBy": {
    "FaucetSponsor": 1,
@@ -1155,7 +1248,7 @@
   },
   "realGasSponsoredPros": 0.000407383,
   "realUserGasPaidPros": 0,
-  "teamTxsExcluded": 35,
+  "teamTxsExcluded": 37,
   "note": "Real = not in evidence/team.json and not in a team space. Re-run: node scripts/stats.mjs"
  }
 }
