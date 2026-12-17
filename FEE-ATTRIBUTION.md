@@ -6,8 +6,8 @@ nothing and the sponsor paid. Labels never decide the verdict; balances do.
 
 | | PROS |
 |---|---|
-| Gas paid by **Pharaday's own vault** (Track 1, SponsorRegistry) | 0.001123394 |
-| Gas paid by Pharos sponsors (FaucetSponsor / TargetedSponsor) | 0.002526585 |
+| Gas paid by **Pharaday's own vault** (Track 1, SponsorRegistry) | 0.001200661 |
+| Gas paid by Pharos sponsors (FaucetSponsor / TargetedSponsor) | 0.002585258 |
 | Gas paid by app users themselves | **0.000000000** |
 | Our own setup transactions (team payer opening a space, payday: normal txs, not 0x53) | 0.000224915 |
 | Gas paid on the one deliberate decline (Gate 0, by our test key) | 0.000034942 |
@@ -61,5 +61,7 @@ Verdicts: `SPONSORED_SUCCESS` sponsor paid and it worked · `SPONSOR_DECLINED_SE
 | 34598943 | join with invite | `0x1fff2f…` | real | Pharaday gas pool | 1 | 0.000077255 | 0 | SPONSORED_SUCCESS | [tx](https://atlantic.pharosscan.xyz/tx/0xfb4d09e07d6aaa28eb21c5a7ccaa1292473e228abeb6a749ed1156de011d84b4) |
 | 34611137 | get test dollars (drip) | `0x5bad19…` | team | FaucetSponsor | 1 | 0.000071171 | 0 | SPONSORED_SUCCESS | [tx](https://atlantic.pharosscan.xyz/tx/0x9069b003c922ceb912915be0bc3d4402c008803a8836e55a8bbcb7feac2c5567) |
 | 34611375 | payday | `0x5bad19…` | team | FaucetSponsor | 1 | 0.000211772 | 0 | SPONSORED_SUCCESS | [tx](https://atlantic.pharosscan.xyz/tx/0xc0308ac6afe3bc16107ba35437dc612e0c2674d1421b9eb70f0200d833c46e2e) |
+| 34852988 | join with invite | `0x6015e8…` | real | Pharaday gas pool | 1 | 0.000077267 | 0 | SPONSORED_SUCCESS | [tx](https://atlantic.pharosscan.xyz/tx/0x178cdf47f3216a0d52e56d90cce6d9de59bbdefa2adac95a26912d586438946a) |
+| 34853152 | payday | `0x5bad19…` | team | FaucetSponsor | 1 | 0.000058673 | 0 | SPONSORED_SUCCESS | [tx](https://atlantic.pharosscan.xyz/tx/0x1a3c0556fc35ed377d18ed98d260cc34591ab1794912225585e1bd49977752dd) |
 
-Up to block 34850069 of the hourly record. "team" = in [evidence/team.json](evidence/team.json) or a team space.
+Up to block 34862323 of the hourly record. "team" = in [evidence/team.json](evidence/team.json) or a team space.

@@ -1,5 +1,5 @@
 {
- "cursor": 34850069,
+ "cursor": 34862323,
  "events": [
   {
    "type": "SpaceCreated",
@@ -764,6 +764,38 @@
    "period": "2",
    "people": "5",
    "total": "499890000"
+  },
+  {
+   "type": "Sponsored",
+   "contract": "0x52b787f35def4297538e63284da50ad93da6d08d",
+   "block": 34852988,
+   "tx": "0x178cdf47f3216a0d52e56d90cce6d9de59bbdefa2adac95a26912d586438946a",
+   "logIndex": 0,
+   "member": "0x6015e8A88DfC9b05677CcFfF632E4F2360e0Bc86",
+   "nonce": "0",
+   "fn": "0x6170b162",
+   "reservedWei": "326092000000000"
+  },
+  {
+   "type": "Joined",
+   "contract": "0x52b787f35def4297538e63284da50ad93da6d08d",
+   "block": 34852988,
+   "tx": "0x178cdf47f3216a0d52e56d90cce6d9de59bbdefa2adac95a26912d586438946a",
+   "logIndex": 1,
+   "space": "2",
+   "member": "0x6015e8A88DfC9b05677CcFfF632E4F2360e0Bc86",
+   "inviteKey": "0x1b38580303168E720182Dd633De2915D5A80236b"
+  },
+  {
+   "type": "Payday",
+   "contract": "0x52b787f35def4297538e63284da50ad93da6d08d",
+   "block": 34853152,
+   "tx": "0x1a3c0556fc35ed377d18ed98d260cc34591ab1794912225585e1bd49977752dd",
+   "logIndex": 1,
+   "space": "2",
+   "period": "3",
+   "people": "0",
+   "total": "0"
   }
  ],
  "txs": {
@@ -1228,27 +1260,49 @@
    "gasPrice": "1000000000",
    "block": 34611375,
    "time": 1797233205
+  },
+  "0x178cdf47f3216a0d52e56d90cce6d9de59bbdefa2adac95a26912d586438946a": {
+   "from": "0x6015e8A88DfC9b05677CcFfF632E4F2360e0Bc86",
+   "type": "0x53",
+   "payer": "0x52B787f35Def4297538e63284Da50Ad93dA6D08d",
+   "sponsor": "Pharaday gas pool",
+   "status": 1,
+   "gasUsed": 77267,
+   "gasPrice": "1000000000",
+   "block": 34852988,
+   "time": 1797504766
+  },
+  "0x1a3c0556fc35ed377d18ed98d260cc34591ab1794912225585e1bd49977752dd": {
+   "from": "0x5baD191F3f9446511EFAe8202C5fcD5A0cc2b2cB",
+   "type": "0x53",
+   "payer": "0x0873E89858D3B08da1B7Bd63a8846a12FfdB1356",
+   "sponsor": "FaucetSponsor",
+   "status": 1,
+   "gasUsed": 58673,
+   "gasPrice": "1000000000",
+   "block": 34853152,
+   "time": 1797504961
   }
  },
  "summary": {
-  "updatedAt": "2026-12-17T10:01:47.116Z",
-  "upToBlock": 34850069,
-  "realPeopleWhoSentGasless": 5,
-  "realSponsoredTxs": 5,
-  "realSponsoredTxsSucceeded": 5,
+  "updatedAt": "2026-12-17T13:49:37.051Z",
+  "upToBlock": 34862323,
+  "realPeopleWhoSentGasless": 6,
+  "realSponsoredTxs": 6,
+  "realSponsoredTxsSucceeded": 6,
   "realSpaces": 0,
-  "realJoins": 5,
+  "realJoins": 6,
   "realSends": 0,
   "realRefusedSends": 0,
-  "realPaydays": 1,
+  "realPaydays": 2,
   "realFeedback": 0,
   "realSponsoredBy": {
    "FaucetSponsor": 1,
-   "Pharaday gas pool": 4
+   "Pharaday gas pool": 5
   },
-  "realGasSponsoredPros": 0.000407383,
+  "realGasSponsoredPros": 0.00048465,
   "realUserGasPaidPros": 0,
-  "teamTxsExcluded": 37,
+  "teamTxsExcluded": 38,
   "note": "Real = not in evidence/team.json and not in a team space. Re-run: node scripts/stats.mjs"
  }
 }
