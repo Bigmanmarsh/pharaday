@@ -1,5 +1,5 @@
 {
- "cursor": 35388438,
+ "cursor": 35393406,
  "events": [
   {
    "type": "SpaceCreated",
@@ -1285,8 +1285,8 @@
   }
  },
  "summary": {
-  "updatedAt": "2026-12-22T21:58:28.428Z",
-  "upToBlock": 35388438,
+  "updatedAt": "2026-12-22T23:58:12.987Z",
+  "upToBlock": 35393406,
   "realPeopleWhoSentGasless": 6,
   "realSponsoredTxs": 6,
   "realSponsoredTxsSucceeded": 6,
